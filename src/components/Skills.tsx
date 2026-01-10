@@ -15,6 +15,7 @@ export default function Skills() {
       "Flask",
     ],
     "Backend & Cloud": ["Firebase", "Firestore", "Express.js", "Google Gemini API", "Grok API"],
+    "Blockchain & Web3": ["XRP Ledger (XRPL)", "xrpl.js library", "Issued Tokens & Trustlines", "On-chain Payments", "XRPL Testnet"],
     "Version Control & Collaboration": ["Git & GitHub"],
     "Data Tools & Analytics": ["Tableau", "Data Visualisation", "R Markdown", "dplyr", "Sheets / Excel"],
     "Product Management & PM Tools": [

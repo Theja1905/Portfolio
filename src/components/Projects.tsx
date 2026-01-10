@@ -5,8 +5,18 @@ import tiktokTechJamImg from '../assets/images/lumi.png';
 import beijingPropertyImg from '../assets/images/beijing.png';
 import auroramartImg from '../assets/images/AuroraMart.png';
 import fridgemateImg from '../assets/images/FridgeMate.png';
+import xrpayImg from '../assets/images/xrpay.png';
 
 const projects = [
+  {
+    title: "XRpay - NUS Fintech Summit 2026",
+    description:
+      "Built a blockchain-based allowance management mobile app on the XRP Ledger that enables parents to securely issue, control, and track student allowances in real time using custom stable tokens, trustline-based permissions, and on-chain verification.",
+    image: xrpayImg,
+    technologies: ["XRPL Testnet", "xrpl.js", "React Native", "Expo", "JavaScript", "Blockchain"],
+    liveUrl: "https://youtu.be/rEVj-B2qf2o",
+    codeUrl: "https://github.com/jj55j7/xrpay",
+  },
   {
     title: "AuroraMart",
     description:
