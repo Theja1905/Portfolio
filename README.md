@@ -1,49 +1,43 @@
-# 🌐 Thejeswari's Portfolio
+# Thejeswari · a little room on the internet
 
-Welcome to my personal portfolio website!  
-This site showcases my background, featured projects, technical skills, and experiences — built to reflect who I am as a developer and designer.
+My portfolio is a cozy 3D study room you can walk around. Every object opens a part of my story: the pinboard is about me, the monitor holds my projects, the bookshelf is my journey, the notebook lists my skills and the letter is how to reach me.
 
-## 🔗 Live Site
+👉 **[thejeswari.netlify.app](https://thejeswari.netlify.app/)**
 
-👉 [View Portfolio Live](https://thejeswari.netlify.app/)
+## Things to try
 
----
+- Pet Mochi the cat, water the plants until they bloom, sip the hot cocoa
+- Switch between golden hour and night to watch a real sunset or sunrise
+- Make it rain or snow, change the fairy lights, turn on the lofi radio
+- Keyboard: `T` time of day · `W` weather · `M` music · `Esc` close
 
-## 🚀 Technologies Used
+There's also a **"read it all on one page"** link in the menu for a quick, plain read.
 
-- **Frontend:** React, TypeScript, Tailwind CSS, Vite
-- **Animations & Effects:** Framer Motion, Spline (3D Avatar), Custom CSS
-- **Deployment:** Netlify
-- **Assets:** Spline, Figma, Canva
+## How it's built
 
----
+- **React + TypeScript + Vite** for the page, menu and panels
+- **Three.js** for the room. Everything is procedural: no 3D models or image textures are downloaded, every object, painting and sky is generated in code
+- **GSAP** for camera moves and transitions
+- **Web Audio** for the lofi beat, rain and sound effects (synthesised live, no audio files)
+- Works on phones and tablets, and adapts its rendering resolution to keep animations smooth
 
-## 📁 Features
+| Where | What |
+| --- | --- |
+| `src/data/content.ts` | All the text: projects, journey, skills, contact |
+| `src/data/covers.ts` | The illustrated project covers (SVG) |
+| `src/room/engine.js` | The 3D room |
+| `src/components/Sections.tsx` | The panels that slide in |
+| `src/App.tsx` | Ties the room, menu and panels together |
 
-- 🎨 Clean, responsive UI with animated scroll and gradient effects
-- 👤 About section highlighting my academic journey & interests
-- 💼 Experience timeline with responsibilities and tools used
-- 📂 Featured projects with tech stack, live links, and GitHub repos
-- 🛠 Skills categorized with styled tech bubbles
-- 📞 Contact section
+To update the site, edit `src/data/content.ts`.
 
----
-
-## 🛠 Installation Instructions (For Local Development)
+## Run it locally
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Theja1905/portfolio.git
-
-# 2. Navigate to the project directory
 cd portfolio
-
-# 3. Install dependencies
 npm install
-
-# 4. Run the development server
 npm run dev
-
 ```
 
-# Portfolio
+`npm run build` creates the production build in `dist/`.
