@@ -678,14 +678,6 @@ function makePlant(name,parent,pos,{pot='#D8C9B4',potR=.11,scale=1,leaves=8,leaf
     f.position.set(Math.cos(a)*.07,kind==='trailing'?-.08*i:hTop*rand(.7,1),Math.sin(a)*.07+(kind==='trailing'?.08:0));grow.add(f);flowers.push(f)}
   p.userData={};const data={name,grow,flowers,buds:flowers.map(f=>budFor(f,flowerCol,f.userData.k||1)),level:0,busy:false,hTop};plants.push(data);mergeFoliage(grow,[...flowers,...data.buds]);
   item('plant',p,{title:name,hint:'water me 💧',action:'plant',plant:data});return p}
-// monstera (big, on the floor)
-{const p=new THREE.Group();p.position.set(4.35,0,1.9);p.scale.setScalar(.88);room.add(p);add(p,Cyl(.36,.28,.62,28),M('#D7CDBE',{roughness:.6}),0,.31,0);add(p,Cyl(.34,.34,.02,24),M('#3E2A1E'),0,.61,0);
-  const grow=new THREE.Group();grow.position.y=.6;p.add(grow);const R=rng(5);
-  for(let i=0;i<13;i++){const stem=new THREE.Group();stem.rotation.y=R()*Math.PI*2;grow.add(stem);const h=.9+R()*1.2;
-    const piv=new THREE.Group();piv.rotation.x=.35+R()*.5;stem.add(piv);add(piv,Cyl(.012,.016,h,6),M('#4C7A45'),0,h/2,0);
-    const l=leafMesh(['#2F6440','#3F7A4A','#4E8E55'][R()*3|0],.55+R()*.35);l.position.y=h;l.children[0].rotation.set(-.6-R()*.6,0,(R()-.5)*.4);piv.add(l)}
-  const flowers=[0,1,2].map(i=>{const f=flowerMesh('#FFF4E0',2.2);f.position.set(Math.cos(i*2.1)*.45,1.3+i*.2,Math.sin(i*2.1)*.45);grow.add(f);return f});
-  const data={name:'Monstera',grow,flowers,buds:flowers.map(f=>budFor(f,'#FFF4E0',2.2)),level:0,busy:false,hTop:2.0};plants.push(data);mergeFoliage(grow,[...flowers,...data.buds]);item('plant',p,{title:'Monstera',hint:'water me 💧',action:'plant',plant:data})}
 makePlant('Geranium',room,new THREE.Vector3(-1.95,1.08,WZ+.17),{kind:'flowering',scale:1.1,pot:'#E7B9A4',flowerCol:'#EE6F9A',hTop:.3});
 makePlant('Succulent',room,new THREE.Vector3(2.28,1.08,WZ+.17),{kind:'succulent',pot:'#E9E1D4',potR:.08,flowerCol:'#FF8A65',hTop:.2});
 makePlant('Pothos',shelf,new THREE.Vector3(-.74,SH[1]+.022,.02),{kind:'trailing',pot:'#C46F4E',potR:.09,flowerCol:'#FFFFFF'});
@@ -1473,7 +1465,10 @@ postMats.forEach(m=>warm.add(new THREE.Mesh(quad,m)));
 {const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),da=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:new THREE.Texture(),alphaTest:.5});
   warm.add(new THREE.Mesh(quad,dm),new THREE.Mesh(quad,da),new THREE.InstancedMesh(quad,dm,1))}
 renderer.setRenderTarget(composer.readBuffer);const compiling=Promise.all([renderer.compileAsync(scene,camera),renderer.compileAsync(warm,camera)]).catch(()=>{});renderer.setRenderTarget(null);hiddenAtStart.forEach(o=>o.visible=false);
-compiling.then(startLoop);
+// also push every texture to the GPU now, behind the loader, so the first look at a far corner doesn't hitch
+const uploadTextures=()=>{const seen=new Set();scene.traverse(o=>{if(!o.material)return;[].concat(o.material).forEach(m=>{for(const k in m){const t=m[k];if(t&&t.isTexture&&!seen.has(t)){seen.add(t);try{renderer.initTexture(t)}catch{/* ignore */}}}})})};
+// the audio graph is built here too (it starts paused and resumes on the first click), so the first sound never stalls a camera move
+compiling.then(()=>{uploadTextures();if(!S.ac&&window.AudioContext)try{audio()}catch{/* no audio */}startLoop()});
 
 const clock3=new THREE.Clock(),tmpV=new THREE.Vector3();
 let notesT=0;
