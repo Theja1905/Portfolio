@@ -2,7 +2,7 @@ import type { SectionKey } from '../data/content';
 
 export type TimeOfDay = 'golden' | 'night';
 export type Weather = 'clear' | 'rain' | 'snow';
-export type QuestKey = 'pet' | 'water' | 'bloom' | 'weather' | 'time' | 'radio' | 'sip' | 'fairy';
+export type QuestKey = 'pet' | 'water' | 'bloom' | 'weather' | 'time' | 'radio' | 'view' | 'fairy';
 
 export interface HoverInfo {
   key: string;

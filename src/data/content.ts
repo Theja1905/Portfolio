@@ -32,7 +32,7 @@ export const projects: Project[] = [
     title: 'TRACE',
     event: 'START Hack Munich \u00b7 revel8 challenge',
     when: 'Nov 2026',
-    award: '\u{1F948} 2nd of 14 teams + best pitch',
+    award: '\u{1F948} 2nd of 14 teams',
     isNew: true,
     blurb:
       'An autonomous agent for security-awareness training. It researches a target from public sources, picks the most relevant story, then runs phone calls and emails with the person\u2019s AI twin inside revel8\u2019s simulation, adapting to every reaction. Every decision is logged and can be replayed turn by turn.',
@@ -59,8 +59,8 @@ export const projects: Project[] = [
     event: 'NUS Fintech Summit',
     when: 'Jan 2026',
     blurb:
-      'Allowances on the XRP Ledger. Parents issue, control and track student allowances in real time using an RLUSD stablecoin, trustline permissions and on-chain verification, with separate parent and student apps.',
-    stack: ['XRPL', 'xrpl.js', 'React Native', 'Expo'],
+      'A blockchain-based allowance app on the XRP Ledger. Parents securely issue, control and track student allowances in real time using an RLUSD stablecoin, trustline-based permissions and on-chain verification, with separate parent and student apps built in React Native.',
+    stack: ['XRPL Testnet', 'xrpl.js', 'React Native', 'Expo', 'JavaScript'],
     links: [
       { label: 'Demo', href: 'https://youtu.be/rEVj-B2qf2o', primary: true },
       { label: 'Code', href: 'https://github.com/jj55j7/xrpay' },
@@ -99,8 +99,8 @@ export const projects: Project[] = [
     event: 'Course project',
     when: 'Oct 2025',
     blurb:
-      'An online grocery store in Django, with a storefront, an admin panel, data import commands and pretrained ML models for product and customer insights.',
-    stack: ['Django', 'Python', 'scikit-learn'],
+      'A Django e-commerce platform for groceries, with a storefront and an admin panel, custom data management commands, and pretrained machine-learning models wired in to give data-driven insights on products and customers.',
+    stack: ['Django', 'Python', 'ML model integration', 'HTML \u00b7 CSS'],
     links: [
       { label: 'Demo', href: 'https://www.youtube.com/watch?v=17Ys4CtcBHo', primary: true },
       { label: 'Code', href: 'https://github.com/chyemavis/auroramart' },
@@ -111,8 +111,9 @@ export const projects: Project[] = [
     title: 'GymSync',
     event: 'Tested with real users',
     when: 'May 2025',
-    blurb: 'Workout templates, logging and progress dashboards, iterated through rounds of user testing.',
-    stack: ['React Native', 'Firestore', 'Expo'],
+    blurb:
+      'A fitness app that helps gym-goers stay consistent, with personalised workout templates, workout logging and progress dashboards. I ran user testing and iterated on features to match what real users needed, combining the build with product thinking.',
+    stack: ['React Native', 'React', 'Firebase', 'Firestore', 'Expo'],
     links: [
       { label: 'Demo', href: 'https://drive.google.com/file/d/1vrFfcyfNznN-wUkCRsHiTBNy_AigXYuU/view', primary: true },
       { label: 'Code', href: 'https://github.com/Theja1905/GymSync' },
@@ -136,7 +137,7 @@ export const projects: Project[] = [
   },
 ];
 
-export type ChapterKind = 'work' | 'study' | 'life';
+export type ChapterKind = 'work' | 'study';
 
 export interface Chapter {
   n: string;
@@ -171,7 +172,7 @@ export const chapters: Chapter[] = [
     now: true,
     points: [
       'A year in Munich\u2019s startup scene: working at a startup while studying entrepreneurship at TUM',
-      'Hackathon season: 2nd place + best pitch at START Hack Munich, and a game at Game Jam Munich',
+      'Hackathon season: 2nd place at START Hack Munich, and a game at Game Jam Munich',
     ],
   },
   {
@@ -179,11 +180,11 @@ export const chapters: Chapter[] = [
     kind: 'work',
     when: 'Jul \u2013 Dec 2025',
     title: 'Product Manager Intern',
-    org: 'Horizon Labs \u00b7 AI-driven proactive healthcare',
+    org: 'Horizon Labs \u00b7 Australian AI startup in proactive healthcare',
     points: [
-      'Turned the product vision into PRDs and roadmaps',
-      'Ran a competitor audit that surfaced 12 critical feature gaps',
-      'Shipped quickly alongside engineers and designers',
+      'Led end-to-end product development in a fast-paced startup, turning the product vision into actionable PRDs and roadmaps',
+      'Audited competitors and identified 12 critical feature gaps and new market opportunities',
+      'Worked cross-functionally with engineers and designers to streamline delivery and ship features under tight timelines',
     ],
   },
   {
@@ -191,27 +192,36 @@ export const chapters: Chapter[] = [
     kind: 'study',
     when: '2024 \u2013 2028',
     title: 'B. Information Systems (Hons) \u00b7 Year 3',
-    org: 'National University of Singapore',
+    org: 'National University of Singapore \u00b7 Aug 2024 \u2013 May 2028',
     now: true,
-    points: ['Head of Partnerships, NUS Product Club (AY25/26)', 'Partnerships Executive, NUS Product Club (AY24/25)'],
+    points: [
+      'Head of Partnerships, NUS Product Club (AY25/26)',
+      'Partnerships Executive, NUS Product Club (AY24/25)',
+      'Hackathons along the way: NUS Fintech Summit, Cursor Hackathon and TikTok TechJam',
+    ],
   },
   {
     n: 'IV',
     kind: 'work',
     when: 'Feb \u2013 Apr 2024',
-    title: 'Income Tax Advisor',
+    title: 'Income Tax Advisor \u00b7 Call Centre',
     org: 'Inland Revenue Authority of Singapore',
-    points: ['Guided 200+ taxpayers a day through complex filings', 'Learned to explain regulation in plain words'],
+    points: [
+      'Guided 200+ taxpayers a day through complex income tax matters and filing processes',
+      'Quickly learned complex regulatory frameworks and tax systems to give accurate, compliant advice',
+      'Resolved enquiries promptly and worked with internal departments for seamless support',
+    ],
   },
   {
     n: 'III',
-    kind: 'life',
-    when: '2022 \u2013 2023',
+    kind: 'work',
+    when: 'Jan 2022 \u2013 Dec 2023',
     title: 'Job shadowing & volunteering',
-    org: 'NCCS \u00b7 Alexandra Hospital \u00b7 NHG \u00b7 NKF',
+    org: 'National Cancer Centre Singapore \u00b7 Alexandra Hospital \u00b7 National Healthcare Group \u00b7 Singapore Cancer Centre \u00b7 National Kidney Foundation',
     points: [
-      'Shadowed doctors through patient consultations',
-      'Saw care workflows up close, which is where the product empathy started',
+      'Shadowed doctors during patient consultations, learning how hospitals run and how clinical decisions are made',
+      'Saw patient care workflows up close, and the challenges patients and providers face every day',
+      'Volunteered hands-on, supporting patients and staff to improve the care experience',
     ],
   },
   {
@@ -219,8 +229,12 @@ export const chapters: Chapter[] = [
     kind: 'study',
     when: '2022 \u2013 2023',
     title: 'Victoria Junior College',
-    org: 'A Levels \u00b7 85 RP',
-    points: ['Bronze, Singapore Mathematics Olympiad 2022', 'Science Research Programme \u00b7 SSEF 2022'],
+    org: 'A Levels \u00b7 85 RP \u00b7 Biology, Chemistry, Mathematics, Economics',
+    points: [
+      'Bronze, Singapore Mathematics Olympiad 2022',
+      'Science Research Programme, and competed at the Singapore Science and Engineering Fair 2022',
+      'Medical Society member',
+    ],
   },
 ];
 
@@ -236,7 +250,7 @@ export const skills: Record<string, string[]> = {
 export const facts = [
   { big: 'NUS \u00b7 Year 3', small: 'Information Systems' },
   { big: 'NOC Munich', small: 'Agentix \u00b7 TUM' },
-  { big: '\u{1F948} START Hack', small: '2nd + best pitch' },
+  { big: '\u{1F948} START Hack', small: '2nd of 14 teams' },
   { big: '4 hackathons', small: 'and a game jam' },
 ];
 

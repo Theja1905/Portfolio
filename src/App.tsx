@@ -14,7 +14,7 @@ const QUESTS: Record<QuestKey, string> = {
   weather: 'Change the weather',
   time: 'Watch a sunset or sunrise',
   radio: 'Turn on the radio',
-  sip: 'Sip the hot cocoa',
+  view: 'Look out the window',
   fairy: 'Change the fairy lights',
 };
 const QUEST_KEYS = Object.keys(QUESTS) as QuestKey[];
@@ -61,6 +61,9 @@ export default function App() {
     }
   });
   const [questsOpen, setQuestsOpen] = useState(false);
+  /* the section menu starts as a small pill and opens on hover / click; the hints fade once you start exploring */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [explored, setExplored] = useState(false);
   /* what the panel shows: kept after closing so the content doesn't vanish mid-slide */
   const [shown, setShown] = useState<Exclude<Open, null> | null>(null);
   const [intro, setIntro] = useState(true);
@@ -184,11 +187,11 @@ export default function App() {
     else setWeather(w);
   };
 
-  const cls = ['app', ready && 'ready', ready && intro && 'intro', open && 'panel-open', noGL && 'no-gl'].filter(Boolean).join(' ');
+  const cls = ['app', ready && 'ready', ready && intro && 'intro', open && 'panel-open', noGL && 'no-gl', explored && 'explored'].filter(Boolean).join(' ');
 
   return (
     <div className={cls}>
-      <div ref={host} className="scene-host" />
+      <div ref={host} className="scene-host" onPointerDown={() => setExplored(true)} onWheel={() => setExplored(true)} />
       <div className="vignette" />
       <div className="grain" />
 
@@ -196,15 +199,13 @@ export default function App() {
         <p className="kicker">&#10022; a little room on the internet</p>
         <h1>
           {profile.name}
-          <br />
-          <em>builds things.</em>
         </h1>
         <p className="mhint">drag to look around &middot; tap anything &hearts;</p>
         <p className="tagline">{profile.tagline}</p>
       </header>
 
-      <div className="ui controls fade">
-        <div className="seg glass" role="group" aria-label="Time of day">
+      <div className="ui controls glass fade">
+        <div className="seg" role="group" aria-label="Time of day">
           <button className={time === 'golden' ? 'on' : ''} onClick={() => pickTime('golden')} aria-label="Golden hour">
             🌇<span className="lbl"> Golden</span>
           </button>
@@ -212,7 +213,7 @@ export default function App() {
             🌙<span className="lbl"> Night</span>
           </button>
         </div>
-        <div className="seg glass" role="group" aria-label="Weather">
+        <div className="seg" role="group" aria-label="Weather">
           {(['clear', 'rain', 'snow'] as Weather[]).map((w) => (
             <button key={w} className={weather === w ? 'on' : ''} onClick={() => pickWeather(w)} aria-label={w}>
               {{ clear: '☀', rain: '🌧', snow: '❄' }[w]}
@@ -220,15 +221,17 @@ export default function App() {
             </button>
           ))}
         </div>
-        <div className="seg glass">
+        <div className="seg">
           <button className={sound ? 'on' : ''} onClick={() => room.current?.toggleSound()} aria-label="Sound" disabled={noGL}>
             ♪<span className="lbl"> Sound {sound ? 'on' : 'off'}</span>
           </button>
         </div>
       </div>
 
-      <nav className="ui menu glass fade" aria-label="Sections">
-        <p className="title">explore the room &mdash;</p>
+      <nav className={'ui menu glass fade' + (menuOpen ? '' : ' min')} aria-label="Sections" onMouseLeave={() => setMenuOpen(false)}>
+        <button className="title" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} onMouseEnter={() => setMenuOpen(true)} onFocus={() => setMenuOpen(true)}>
+          &#10022; explore the room <span aria-hidden="true">{menuOpen ? '–' : '+'}</span>
+        </button>
         {SECTIONS.map((k) => (
           <a
             key={k}
@@ -291,7 +294,6 @@ export default function App() {
           </ul>
         </div>
         <div className="now">
-          <p className="t">{clock.time}</p>
           <p className="w">{clock.note}</p>
         </div>
       </div>

@@ -2,7 +2,7 @@
   --cream: #f6e7d0;
   --glow: #ffd9a0;
   --ink: #16121f;
-  --glass: rgba(22, 17, 30, 0.42);
+  --glass: rgba(22, 17, 30, 0.3);
   --glass-strong: rgba(20, 15, 28, 0.9);
   --line: rgba(255, 226, 190, 0.18);
   --serif: 'Fraunces', Georgia, serif;
@@ -49,7 +49,8 @@ button { font: inherit; }
 .brand .tagline { font: 500 15.5px/1.5 var(--body); margin-top: 12px; opacity: 0.88; max-width: 370px; }
 .brand .mhint { display: none; }
 
-.controls { top: 30px; right: 30px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; max-width: 62vw; }
+.controls { top: 30px; right: 30px; display: flex; gap: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 62vw; padding: 3px; border-radius: 16px; }
+.controls .seg + .seg { border-left: 1px solid var(--line); margin-left: 3px; padding-left: 5px; }
 .seg { display: flex; padding: 4px; gap: 2px; }
 .seg button { font: 600 13px var(--body); color: var(--cream); background: none; border: 0; padding: 8px 12px; border-radius: 12px; cursor: pointer; opacity: 0.7; transition: background 0.25s, opacity 0.25s; }
 .seg button:hover { opacity: 1; }
@@ -57,7 +58,13 @@ button { font: inherit; }
 .seg button.on { background: rgba(255, 217, 160, 0.18); opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 217, 160, 0.3); }
 
 .menu { left: 40px; bottom: 40px; padding: 16px 10px 10px; min-width: 270px; }
-.menu .title { font: 700 22px var(--hand); color: var(--glow); padding: 0 12px 6px; }
+.menu .title { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 14px; font: 700 22px var(--hand); color: var(--glow); padding: 0 12px 6px; background: none; border: 0; cursor: pointer; text-align: left; text-shadow: inherit; }
+.menu .title span { font: 500 18px var(--body); opacity: 0.7; }
+/* collapsed: just the pill with the title */
+.menu { transition: opacity 0.6s, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.3s; }
+.menu.min { min-width: 0; padding: 9px 6px; }
+.menu.min .title { padding-bottom: 0; }
+.menu.min a { display: none; }
 .menu a { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; text-decoration: none; padding: clamp(5px, 1vh, 9px) 12px; border-radius: 12px; transition: background 0.2s, padding 0.25s; }
 .menu a b { font: 500 19px var(--serif); }
 .menu a small { font: 500 13px var(--body); opacity: 0.6; }
@@ -66,6 +73,7 @@ button { font: inherit; }
 .menu a.quick:hover { opacity: 1; }
 
 .hint { left: 50%; bottom: 40px; translate: -50% 0; display: flex; gap: 8px; pointer-events: none; }
+.app.explored .hint { opacity: 0; transition-delay: 1.2s; transition-duration: 1.4s; }
 .app:not(.ready) .hint { translate: -50% 18px; }
 .hint span { font: 500 13px var(--body); padding: 8px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); white-space: nowrap; }
 .hint span b { font: 700 16px var(--hand); color: var(--glow); }
@@ -210,6 +218,9 @@ button { font: inherit; }
   .lbl { display: none; }
   .menu { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); min-width: 0; display: flex; justify-content: space-between; padding: 6px; gap: 0; }
   .menu .title, .menu a small, .menu a.quick { display: none; }
+  .menu.min a { display: flex; }
+  .menu.min a.quick { display: none; }
+  .menu.min { padding: 6px; }
   .menu a { flex: 1; justify-content: center; padding: 10px 2px; }
   .menu a b { font-size: 15.5px; }
   .menu a:hover, .menu a.hot { padding-left: 2px; }

@@ -94,15 +94,15 @@ export function Projects() {
   );
 }
 
-const FILTERS: { key: 'all' | ChapterKind; label: string }[] = [
-  { key: 'all', label: 'Everything' },
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const FILTERS: { key: ChapterKind; label: string }[] = [
   { key: 'work', label: 'Work' },
   { key: 'study', label: 'Education' },
 ];
 
 export function Journey() {
-  const [filter, setFilter] = useState<'all' | ChapterKind>('all');
-  const list = chapters.filter((c) => filter === 'all' || c.kind === filter);
+  const [filter, setFilter] = useState<ChapterKind>('work');
+  const list = chapters.filter((c) => c.kind === filter);
   return (
     <>
       <Head kicker="every book is a chapter">
@@ -118,7 +118,7 @@ export function Journey() {
       <div className="chapters" key={filter}>
         {list.map((c, i) => (
           <div className="chapter reveal" style={d(i + 3)} key={c.title}>
-            <span className="num">{c.n}</span>
+            <span className="num">{ROMAN[list.length - 1 - i] ?? c.n}</span>
             <p className="when">
               {c.when}
               {c.now && <span className="now-pill">now</span>}
@@ -132,17 +132,6 @@ export function Journey() {
             </ul>
           </div>
         ))}
-        {filter === 'all' && (
-          <div className="chapter reveal" style={d(list.length + 3)}>
-            <span className="num">&#10022;</span>
-            <p className="when">next</p>
-            <h3>The next chapter</h3>
-            <p className="org">Open to product and software opportunities</p>
-            <ul>
-              <li>Maybe it&rsquo;s on your team?</li>
-            </ul>
-          </div>
-        )}
       </div>
     </>
   );
@@ -196,7 +185,7 @@ export function Contact() {
         ))}
       </div>
       <p className="foot reveal" style={d(4)}>
-        &copy; {new Date().getFullYear()} {profile.name} &middot; made by hand, one shader at a time
+        &copy; {new Date().getFullYear()} {profile.name}
       </p>
     </>
   );

@@ -41,7 +41,7 @@ const art: Record<CoverId, () => string> = {
   <g font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#9EE6FF" opacity=".85">
     <text x="34" y="62">$ recon --target "AI twin"</text><text x="34" y="88" fill="#FFD166">  facts: 42 \u00b7 verified: 17</text><text x="34" y="114">$ strategy --rank stories</text><text x="34" y="140" fill="#FF7AA2">  \u2192 call, then mail</text><text x="34" y="166">$ replay --turn 7_</text>
   </g>
-  <rect x="34" y="296" width="136" height="30" rx="15" fill="#FFD166"/><text x="102" y="317" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="14" fill="#1B2440">2nd + best pitch</text>`,
+  <rect x="34" y="296" width="136" height="30" rx="15" fill="#FFD166"/><text x="102" y="317" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="14" fill="#1B2440">2nd of 14 teams</text>`,
       'TRACE',
     ),
 
@@ -66,14 +66,33 @@ const art: Record<CoverId, () => string> = {
   xrpay: () =>
     frame(
       'xr',
-      ['#0F3B3A', '#145A54'],
+      ['#0B2E33', '#12504F'],
       `
-  <circle cx="470" cy="160" r="160" fill="#5EEAD4" opacity=".14" filter="url(#xr-soft)"/>
-  ${[0, 1, 2, 3].map((i) => `<g transform="translate(${430 + i * 6} ${250 - i * 22})"><ellipse cx="0" cy="0" rx="70" ry="20" fill="#2DD4BF"/><ellipse cx="0" cy="-6" rx="70" ry="20" fill="#99F6E4"/><text x="0" y="0" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="16" fill="#0F3B3A">RLUSD</text></g>`).join('')}
-  <g transform="translate(190 170)"><rect x="-120" y="-70" width="220" height="140" rx="22" fill="#F4A259"/><rect x="-120" y="-70" width="220" height="40" rx="20" fill="#E07A3F"/><rect x="40" y="-20" width="80" height="54" rx="16" fill="#C9622F"/><circle cx="74" cy="7" r="10" fill="#FFF6EA"/>
-    <path d="M-40 -46 L-62 10 L-40 10 L-54 56 L-4 -8 L-26 -8 L-10 -46 Z" fill="#FFD166" stroke="#7A3E14" stroke-width="3" stroke-linejoin="round"/></g>
-  <g stroke="#99F6E4" stroke-width="2" fill="none" stroke-dasharray="6 6" opacity=".7"><path d="M310 120 C 360 80, 400 90, 420 120"/></g>
-  <g font-family="Georgia, serif" font-style="italic" font-weight="400" font-size="30" fill="#99F6E4"><text x="34" y="66">allowance, on-chain</text></g>`,
+  <circle cx="470" cy="150" r="170" fill="#5EEAD4" opacity=".16" filter="url(#xr-soft)"/>
+  <circle cx="150" cy="330" r="120" fill="#F4A259" opacity=".12" filter="url(#xr-soft)"/>
+  <g stroke="#5EEAD4" stroke-opacity=".35" stroke-width="2" fill="none">${[0, 1, 2, 3, 4].map((i) => `<rect x="${360 + i * 52}" y="${300 - (i % 2) * 14}" width="40" height="40" rx="8"/>`).join('')}</g>
+  <g stroke="#5EEAD4" stroke-opacity=".35" stroke-width="2">${[0, 1, 2, 3].map((i) => `<line x1="${400 + i * 52}" y1="${320 - (i % 2) * 7}" x2="${412 + i * 52}" y2="${313 + (i % 2) * 7}"/>`).join('')}</g>
+  <g transform="translate(196 210) rotate(-6)">
+    <rect x="-88" y="-160" width="176" height="320" rx="28" fill="#0A1C20"/>
+    <rect x="-80" y="-150" width="160" height="300" rx="22" fill="#F5FBF9"/>
+    <rect x="-28" y="-144" width="56" height="10" rx="5" fill="#0A1C20"/>
+    <text x="-62" y="-106" font-family="DM Sans, sans-serif" font-weight="700" font-size="13" fill="#5B7A78">Maya&#8217;s allowance</text>
+    <text x="-62" y="-70" font-family="DM Sans, sans-serif" font-weight="800" font-size="30" fill="#0B2E33">50.00</text>
+    <text x="28" y="-71" font-family="DM Sans, sans-serif" font-weight="700" font-size="11" fill="#14B8A6">RLUSD</text>
+    <rect x="-62" y="-54" width="124" height="8" rx="4" fill="#D7EEEA"/><rect x="-62" y="-54" width="80" height="8" rx="4" fill="#14B8A6"/>
+    ${[
+      ['Lunch', '-4.50', '#F4A259'],
+      ['Books', '-12.00', '#A78BFA'],
+      ['Top-up', '+20.00', '#14B8A6'],
+    ]
+      .map(([l, v, c], i) => `<g transform="translate(0 ${-18 + i * 44})"><circle cx="-50" cy="0" r="13" fill="${c}" opacity=".9"/><text x="-30" y="5" font-family="DM Sans, sans-serif" font-weight="600" font-size="13" fill="#0B2E33">${l}</text><text x="62" y="5" text-anchor="end" font-family="DM Sans, sans-serif" font-weight="700" font-size="13" fill="${v.startsWith('+') ? '#0F9F8E' : '#5B7A78'}">${v}</text></g>`)
+      .join('')}
+    <rect x="-62" y="108" width="124" height="28" rx="14" fill="#0B2E33"/><text x="0" y="127" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="13" fill="#99F6E4">Send allowance</text>
+  </g>
+  ${[0, 1, 2].map((i) => `<g transform="translate(${470 + i * 8} ${206 - i * 26})"><ellipse cx="0" cy="8" rx="64" ry="18" fill="#0F766E"/><ellipse cx="0" cy="0" rx="64" ry="18" fill="#2DD4BF"/><ellipse cx="0" cy="-3" rx="50" ry="12" fill="#99F6E4"/>${i === 2 ? '<text x="0" y="2" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="13" fill="#0B2E33">RLUSD</text>' : ''}</g>`).join('')}
+  <path d="M300 120 C 350 70, 400 80, 430 118" stroke="#FFD166" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <path d="M432 112 l-4 14 l-10 -10 z" fill="#FFD166"/>
+  <g font-family="Georgia, serif" font-style="italic" font-weight="400" font-size="30" fill="#99F6E4"><text x="330" y="62">allowance, on-chain</text></g>`,
       'XRpay',
     ),
 
@@ -111,28 +130,67 @@ const art: Record<CoverId, () => string> = {
   auroramart: () =>
     frame(
       'au',
-      ['#0B1F33', '#14324F'],
+      ['#071629', '#16294A'],
       `
-  <path d="M0 150 C 120 60, 220 200, 360 110 S 560 60, 640 120 L640 0 L0 0 Z" fill="#34D399" opacity=".28" filter="url(#au-soft)"/>
-  <path d="M0 200 C 140 120, 260 230, 400 150 S 580 120, 640 170" stroke="#6EE7B7" stroke-width="24" fill="none" opacity=".35" filter="url(#au-soft)"/>
-  <path d="M0 120 C 160 40, 300 170, 640 60" stroke="#A78BFA" stroke-width="30" fill="none" opacity=".3" filter="url(#au-soft)"/>
-  <g transform="translate(450 210)"><path d="M-80 -50 h160 l-14 140 h-132 z" fill="#FFF6EA"/><path d="M-40 -50 v-20 a40 40 0 0 1 80 0 v20" stroke="#FFF6EA" stroke-width="10" fill="none"/>
-    <circle cx="-30" cy="-58" r="18" fill="#F59E0B"/><rect x="0" y="-92" width="18" height="44" rx="6" fill="#34D399"/><circle cx="34" cy="-60" r="15" fill="#EF4444"/>
-    <path d="M-50 20 l20 18 l40 -40" stroke="#14324F" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <g transform="translate(60 120)" fill="#6EE7B7" opacity=".85">${[40, 70, 52, 96, 120].map((h, i) => `<rect x="${i * 30}" y="${120 - h}" width="20" height="${h}" rx="4"/>`).join('')}</g>`,
+  ${Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 89) % W}" cy="${(i * 37) % 150}" r="${(i % 3) * 0.6 + 0.8}" fill="#FFF6EA" opacity="${0.35 + (i % 4) * 0.12}"/>`).join('')}
+  <path d="M-20 120 C 100 30, 200 150, 330 70 S 560 20, 660 90" stroke="#34D399" stroke-width="46" fill="none" opacity=".35" filter="url(#au-soft)"/>
+  <path d="M-20 160 C 140 90, 260 190, 400 110 S 580 90, 660 140" stroke="#A78BFA" stroke-width="34" fill="none" opacity=".32" filter="url(#au-soft)"/>
+  <path d="M60 110 C 160 50, 240 120, 330 76" stroke="#6EE7B7" stroke-width="6" fill="none" opacity=".5" filter="url(#au-soft)"/>
+  <rect x="0" y="330" width="${W}" height="70" fill="#0A1426"/>
+  <g transform="translate(150 150)">
+    <rect x="0" y="40" width="340" height="150" rx="6" fill="#F3E6D3"/>
+    <rect x="0" y="40" width="340" height="14" fill="#E2CFB4"/>
+    <path d="M-14 40 h368 l-12 -42 h-344 z" fill="#2F9E6E"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${-14 + i * 46} 40 q23 26 46 0 z" fill="${i % 2 ? '#2F9E6E' : '#FFF6EA'}"/>`).join('')}
+    <rect x="96" y="-26" width="148" height="28" rx="6" fill="#16294A"/><text x="170" y="-6" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="16" fill="#6EE7B7" letter-spacing="2">AURORAMART</text>
+    <rect x="22" y="86" width="130" height="90" rx="6" fill="#FFD9A0"/><rect x="188" y="86" width="130" height="90" rx="6" fill="#FFD9A0"/>
+    <rect x="22" y="86" width="130" height="90" rx="6" fill="#FFB86B" opacity=".35"/>
+    ${[110, 140].map((y) => `<rect x="30" y="${y}" width="114" height="4" fill="#B98A5E"/><rect x="196" y="${y}" width="114" height="4" fill="#B98A5E"/>`).join('')}
+    ${[[40, 104, '#EF4444'], [60, 104, '#F59E0B'], [80, 104, '#34D399'], [104, 104, '#EF4444'], [124, 104, '#F59E0B'], [208, 104, '#A78BFA'], [230, 104, '#34D399'], [252, 104, '#F59E0B'], [276, 104, '#EF4444'], [44, 134, '#34D399'], [70, 134, '#F59E0B'], [98, 134, '#EF4444'], [214, 134, '#F59E0B'], [244, 134, '#34D399'], [276, 134, '#A78BFA']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('')}
+    <g transform="translate(250 154)"><rect x="-26" y="-12" width="52" height="22" rx="6" fill="#16294A"/><text x="0" y="4" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="11" fill="#6EE7B7">OPEN</text></g>
+    ${[[30, 196], [110, 196], [220, 196]].map(([x, y]) => `<g transform="translate(${x} ${y})"><rect x="0" y="-22" width="60" height="26" rx="3" fill="#8A5A3B"/>${[10, 26, 42].map((cx, k) => `<circle cx="${cx}" cy="-24" r="8" fill="${['#EF4444', '#F59E0B', '#34D399'][(k + x) % 3]}"/>`).join('')}</g>`).join('')}
+  </g>
+  <g transform="translate(520 118)">
+    <rect x="-70" y="-46" width="140" height="92" rx="14" fill="#FFF6EA" opacity=".96"/>
+    <text x="-56" y="-24" font-family="DM Sans, sans-serif" font-weight="700" font-size="11" fill="#5B6B8A">recommended for you</text>
+    ${[20, 32, 18, 42, 52].map((h, i) => `<rect x="${-54 + i * 22}" y="${34 - h}" width="14" height="${h}" rx="3" fill="${i === 4 ? '#34D399' : '#A78BFA'}"/>`).join('')}
+  </g>
+  <path d="M470 168 l-26 28" stroke="#FFF6EA" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/>`,
       'AuroraMart',
     ),
 
   gymsync: () =>
     frame(
       'gy',
-      ['#1E1B2E', '#3B2A4A'],
+      ['#24163A', '#4A2C5A'],
       `
-  <polyline points="40,250 120,220 200,232 280,180 360,190 440,130 520,140 600,80" fill="none" stroke="#FF8A5B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  ${[[120, 220], [280, 180], [440, 130], [600, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#FFD166"/>`).join('')}
-  <g transform="translate(320 160) rotate(-18)"><rect x="-110" y="-10" width="220" height="20" rx="8" fill="#C7C2D6"/>
-    ${[-1, 1].map((s) => `<rect x="${s * 120 - 18}" y="-52" width="36" height="104" rx="10" fill="#FF8A5B"/><rect x="${s * 152 - 12}" y="-38" width="24" height="76" rx="8" fill="#E86A3A"/>`).join('')}</g>
-  <g font-family="DM Sans, sans-serif" font-weight="700" fill="#FFF6EA"><text x="440" y="300" font-size="15" opacity=".7">this week</text><text x="440" y="330" font-size="26">+12% volume</text></g>`,
+  <circle cx="470" cy="300" r="190" fill="#FF8A5B" opacity=".22" filter="url(#gy-soft)"/>
+  <circle cx="140" cy="80" r="110" fill="#A78BFA" opacity=".2" filter="url(#gy-soft)"/>
+  <g transform="translate(200 205) rotate(5)">
+    <rect x="-90" y="-165" width="180" height="330" rx="28" fill="#140C22"/>
+    <rect x="-82" y="-155" width="164" height="310" rx="22" fill="#FFF6EA"/>
+    <rect x="-28" y="-149" width="56" height="10" rx="5" fill="#140C22"/>
+    <text x="-64" y="-110" font-family="DM Sans, sans-serif" font-weight="800" font-size="18" fill="#24163A">Push day</text>
+    <text x="-64" y="-92" font-family="DM Sans, sans-serif" font-weight="600" font-size="11" fill="#8C7A9E">Tue \u00b7 week 6</text>
+    ${[
+      ['Bench press', '4 \u00d7 8', true],
+      ['Shoulder press', '3 \u00d7 10', true],
+      ['Incline DB', '3 \u00d7 12', true],
+      ['Tricep dips', '3 \u00d7 12', false],
+    ]
+      .map(([n, r, d], i) => `<g transform="translate(0 ${-66 + i * 38})"><rect x="-66" y="-14" width="132" height="30" rx="9" fill="${d ? '#FFE5D6' : '#F1E9F6'}"/><text x="-56" y="0" font-family="DM Sans, sans-serif" font-weight="700" font-size="11" fill="#24163A">${n}</text><text x="-56" y="12" font-family="DM Sans, sans-serif" font-weight="600" font-size="9" fill="#8C7A9E">${r}</text>${d ? '<circle cx="50" cy="1" r="9" fill="#FF8A5B"/><path d="M45 1 l4 4 l7 -8" stroke="#FFF6EA" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle cx="50" cy="1" r="9" fill="none" stroke="#C9B8D9" stroke-width="2"/>'}</g>`)
+      .join('')}
+    <rect x="-66" y="96" width="132" height="34" rx="17" fill="#24163A"/><text x="0" y="118" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="13" fill="#FFD166">Finish workout</text>
+  </g>
+  <g transform="translate(470 150)">
+    <circle r="78" fill="none" stroke="#FFF6EA" stroke-opacity=".12" stroke-width="16"/>
+    <circle r="78" fill="none" stroke="#FF8A5B" stroke-width="16" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 78 * 0.72} 999" transform="rotate(-90)"/>
+    <text y="-4" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="30" fill="#FFF6EA">+12%</text>
+    <text y="20" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="600" font-size="13" fill="#E9D5FF">volume this week</text>
+  </g>
+  <g transform="translate(470 300) rotate(-14)"><rect x="-70" y="-6" width="140" height="12" rx="6" fill="#C7C2D6"/>
+    ${[-1, 1].map((s) => `<rect x="${s * 70 - 14}" y="-34" width="28" height="68" rx="9" fill="#FF8A5B"/><rect x="${s * 92 - 9}" y="-24" width="18" height="48" rx="7" fill="#E86A3A"/>`).join('')}</g>
+  <g transform="translate(580 70)"><path d="M0 -22 C 12 -8, 16 2, 0 22 C -16 2, -10 -6, -4 -14 C -2 -4, 4 -6, 0 -22 z" fill="#FFD166"/><text x="0" y="42" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="13" fill="#FFD166">18 days</text></g>`,
       'GymSync',
     ),
 
