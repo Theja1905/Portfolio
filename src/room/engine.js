@@ -1036,6 +1036,45 @@ const ARTS={
   add(fr,new THREE.PlaneGeometry(.16,.2),M('#fff',{map:tex(cnv(80,100,(g)=>{const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(0,'#FFC6A0');gr.addColorStop(1,'#8E6AB8');g.fillStyle=gr;g.fillRect(0,0,80,100);g.fillStyle='#3B2F4A';g.beginPath();g.moveTo(0,100);g.lineTo(30,55);g.lineTo(48,75);g.lineTo(80,40);g.lineTo(80,100);g.fill()}))}),0,.125,.011,{cast:false});
 }
 
+/* ---------- a vase of fresh flowers on the desk: roses (red, pink, white), daisies, pink tulips, baby's breath and greenery ---------- */
+let swayBouquet=()=>{};
+{const vg=new THREE.Group();vg.position.set(-1.47,DY,-2.62);vg.rotation.y=.3;room.add(vg);
+  const prof=[[0,0],[.05,0],[.058,.012],[.074,.06],[.072,.1],[.05,.15],[.038,.18],[.042,.198],[.05,.205],[.046,.207],[.034,.2]].map(([r,h])=>new THREE.Vector2(r,h));
+  const vaseC=cnv(256,128,(g,w,h)=>{const R=rng(41);g.fillStyle='#EADCCB';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${R()<.5?'120,95,80':'255,250,240'},${.15+R()*.2})`;g.fillRect(R()*w,R()*h,1.4,1.4)}
+    g.strokeStyle='#C98F9B';g.lineWidth=3;g.beginPath();g.moveTo(0,h*.34);for(let x=0;x<=w;x+=8)g.lineTo(x,h*.34+Math.sin(x/w*Math.PI*8)*4);g.stroke()});
+  add(vg,new THREE.LatheGeometry(prof,40),new THREE.MeshPhysicalMaterial({map:tex(vaseC),roughness:.35,clearcoat:.8,clearcoatRoughness:.2,side:THREE.DoubleSide}),0,0,0);
+  const bq=new THREE.Group();bq.position.y=.19;bq.scale.setScalar(1.3);vg.add(bq);
+  const R=rng(7),UP=new THREE.Vector3(0,1,0),mtx=new THREE.Matrix4(),one=new THREE.Vector3(1,1,1);
+  const parts={},put=(key,geo,pos,q,sc)=>{const g=geo.clone();g.applyMatrix4(mtx.compose(pos,q,sc||one));(parts[key]=parts[key]||[]).push(g)};
+  const SPH=new THREE.SphereGeometry(1,10,8),CYL=new THREE.CylinderGeometry(1,1,1,6,1,true);
+  const qa=(x,y,z,o='XYZ')=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,o));
+  // a stem from the neck out along d; returns the head frame
+  const stem=(ang,tilt,len)=>{const d=new THREE.Vector3(Math.sin(tilt)*Math.cos(ang),Math.cos(tilt),Math.sin(tilt)*Math.sin(ang)),qh=new THREE.Quaternion().setFromUnitVectors(UP,d);
+    const base=new THREE.Vector3(Math.cos(ang)*.012,0,Math.sin(ang)*.012),head=base.clone().addScaledVector(d,len);
+    put('stem',CYL,base.clone().addScaledVector(d,len/2),qh,new THREE.Vector3(.0028,len,.0028));put('stem',CYL,base.clone().setY(-.05),new THREE.Quaternion(),new THREE.Vector3(.0028,.1,.0028));
+    if(R()<.7){const lp=base.clone().addScaledVector(d,len*(.35+R()*.3)),la=R()*6.3;put('leaf',SPH,lp.clone().add(new THREE.Vector3(Math.cos(la)*.02,.005,Math.sin(la)*.02)),qh.clone().multiply(qa(.9,la,0,'YXZ')),new THREE.Vector3(.011,.004,.032))}
+    return {head,qh}};
+  const local=(f,v)=>f.head.clone().add(v.clone().applyQuaternion(f.qh));
+  const rose=(f,col)=>{put(col,SPH,local(f,new THREE.Vector3(0,.012,0)),f.qh,new THREE.Vector3(.011,.014,.011));
+    for(let k=0;k<3;k++){const n=5+k,rk=.007+k*.0085,tilt=.2+k*.38;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+k*.6+R()*.3;
+      put(col,SPH,local(f,new THREE.Vector3(Math.cos(a)*rk,.012-k*.004,Math.sin(a)*rk)),f.qh.clone().multiply(qa(0,Math.PI/2-a,0)).multiply(qa(tilt,0,0)),new THREE.Vector3(.014+k*.004,.016+k*.003,.004))}}
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;put('sepal',SPH,local(f,new THREE.Vector3(Math.cos(a)*.008,-.006,Math.sin(a)*.008)),f.qh.clone().multiply(qa(0,Math.PI/2-a,0)).multiply(qa(1.2,0,0)),new THREE.Vector3(.004,.012,.002))}};
+  const daisy=(f)=>{for(let i=0;i<14;i++){const a=i/14*Math.PI*2;put('daisy',SPH,local(f,new THREE.Vector3(Math.cos(a)*.02,0,Math.sin(a)*.02)),f.qh.clone().multiply(qa(0,Math.PI/2-a,0)).multiply(qa(-.18,0,0)),new THREE.Vector3(.0055,.0022,.017))}
+    put('eye',SPH,local(f,new THREE.Vector3(0,.002,0)),f.qh,new THREE.Vector3(.0105,.006,.0105))};
+  const tulip=(f)=>{for(let i=0;i<6;i++){const a=i/6*Math.PI*2+(i%2)*.2,r=i%2?.008:.006;put('tulip',SPH,local(f,new THREE.Vector3(Math.cos(a)*r,.02,Math.sin(a)*r)),f.qh.clone().multiply(qa(0,Math.PI/2-a,0)).multiply(qa(-.12,0,0)),new THREE.Vector3(.013,.026,.006))}};
+  const breath=(f)=>{for(let i=0;i<9;i++){const v=new THREE.Vector3((R()-.5)*.05,R()*.03,(R()-.5)*.05);put('breath',SPH,local(f,v),f.qh,new THREE.Vector3(.0045,.0045,.0045))}};
+  // arrange: a dome of blooms, roses in the middle, daisies and tulips around, filler and greenery in the gaps
+  const plan=[['rose','roseRed',0,.05,.2],['rose','rosePink',1.3,.32,.19],['rose','roseWhite',2.6,.3,.19],['rose','roseRed',3.9,.34,.18],['rose','rosePink',5.2,.3,.19],['rose','roseRed',.65,.62,.15],['rose','roseWhite',4.55,.6,.155],
+    ['daisy','',.2,.55,.18],['daisy','',1.9,.62,.165],['daisy','',3.2,.6,.17],['daisy','',5.7,.58,.17],['daisy','',2.9,.82,.13],
+    ['tulip','',.95,.45,.215],['tulip','',3.55,.42,.21],['tulip','',5.9,.85,.14],
+    ['breath','',1.6,.75,.2],['breath','',4.1,.8,.19],['breath','',.3,.9,.17],['breath','',2.3,.45,.22],['breath','',5.0,.55,.21],['rose','rosePink',2.0,.12,.21],['rose','roseRed',2.2,.75,.14],['rose','rosePink',3.0,.38,.2],['daisy','',4.9,.4,.19],['daisy','',1.1,.85,.13],['tulip','',2.5,.25,.22],['rose','roseWhite',6.1,.4,.19]];
+  plan.forEach(([kind,col,ang,tilt,len])=>{const f=stem(ang,tilt,len);kind==='rose'?rose(f,col):kind==='daisy'?daisy(f):kind==='tulip'?tulip(f):breath(f)});
+  for(let i=0;i<8;i++){const a=i*.8+R()*.3,f=stem(a,.75+R()*.2,.1+R()*.04);put('leaf',SPH,local(f,new THREE.Vector3(0,.012,0)),f.qh,new THREE.Vector3(.014,.04,.005))}
+  const MAT={roseRed:['#B51F35',.45],rosePink:['#F08BA6',.5],roseWhite:['#F8F1EA',.55],daisy:['#FBF8F3',.55],eye:['#F2B92A',.7],tulip:['#F6A3BC',.45],breath:['#FFFFFF',.7],stem:['#4F7A3E',.6],leaf:['#4C8A46',.5],sepal:['#3E6E36',.6]};
+  for(const k in parts){const [c,r]=MAT[k];const m=new THREE.MeshPhysicalMaterial({color:c,roughness:r,sheen:.6,sheenColor:new THREE.Color('#ffffff')});const mesh=new THREE.Mesh(mergeGeometries(parts[k]),m);mesh.castShadow=k!=='breath';bq.add(mesh)}
+  item('flowers',vg,{title:'Fresh flowers',hint:'smell the roses ♡',action:'flowers'});
+  swayBouquet=()=>gsap.fromTo(bq.rotation,{z:0},{z:0,keyframes:[{z:.07,duration:.25},{z:-.05,duration:.3},{z:.02,duration:.3},{z:0,duration:.3}],ease:'sine.inOut'})}
+
 /* ---------- a record cabinet with a turntable (it spins while the music plays) ---------- */
 const platter=new THREE.Group(),vDisc=new THREE.Group(),deck={on:false,busy:false,spin:0};let armRef=null,deckPlay=()=>{},deckStop=()=>{};
 const vinyl=new THREE.Group();vinyl.position.set(3.72,0,WZ+.36);room.add(vinyl);
@@ -1397,6 +1436,7 @@ const actions={
   lightstick(){const on=waveStick();sfx.click();toast(on?'💚 TXT fighting!':'lightstick off')},
   albums(){popAlbums();sfx.page();toast('💿 ten albums and counting')},
   teddy(){hugTeddy();sfx.click();toast('🧸 big hug!')},
+  flowers(){swayBouquet();sfx.chime();toast('💐 mmm, fresh flowers')},
   lamp(){state.lampOn=!state.lampOn;sfx.click();toast(state.lampOn?'💡 lamp on':'lamp off')},
   lantern(){state.lanternOn=!state.lanternOn;sfx.click();gsap.fromTo(lantern.rotation,{z:.15},{z:0,duration:1.6,ease:'elastic.out(1,.3)'})},
   clock(){setTime(state.time==='night'?'golden':'night')},
