@@ -460,6 +460,8 @@ for(let i=1;i<5;i++)add(room,B(.08,.75,.2),frameMat,WX0+WW*i/5,3.925,WZ);
 add(room,B(WW+.5,.08,.4),frameMat,WCX,1.04,WZ+.15);
 add(room,B(WW+.2,.06,.3),frameMat,WCX,1.02,WZ-.24); // exterior ledge
 
+/* while looking out of the window the frost on the glass fades so it never blocks the view */
+const viewK={k:0};
 /* snow that piles up outside the window */
 const snowWhite=M('#F4F6FF',{roughness:1});
 const sillSnow=add(room,new THREE.CapsuleGeometry(.07,WW-.2,4,8),snowWhite,WCX,1.06,WZ-.22,{cast:false});sillSnow.rotation.z=Math.PI/2;
@@ -1012,7 +1014,7 @@ const ARTS={
 }
 
 /* ---------- a record cabinet with a turntable (it spins while the music plays) ---------- */
-const platter=new THREE.Group();
+const platter=new THREE.Group(),vDisc=new THREE.Group(),deck={on:false,busy:false,spin:0};let armRef=null,deckPlay=()=>{},deckStop=()=>{};
 const vinyl=new THREE.Group();vinyl.position.set(3.72,0,WZ+.36);room.add(vinyl);
 {const cab=M('#C49A6C',{roughness:.5}),dark=M('#4A3326',{roughness:.7}),W=1.5,H=.62,D=.44,y0=.1;
   [[W,.03,D,0,y0+H-.015],[W,.03,D,0,y0+.015],[.03,H,D,-W/2+.015,y0+H/2],[.03,H,D,W/2-.015,y0+H/2],[.03,H,D,0,y0+H/2]].forEach(([w,h,d,x,y])=>add(vinyl,B(w,h,d),cab,x,y,0));
@@ -1025,9 +1027,21 @@ const vinyl=new THREE.Group();vinyl.position.set(3.72,0,WZ+.36);room.add(vinyl);
   platter.position.set(-.04,.072,0);tt.add(platter);add(platter,Cyl(.165,.165,.012,40),metal,0,.006,0);
   const lab=tex(cnv(256,256,g=>{g.fillStyle='#141216';g.fillRect(0,0,256,256);g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;for(let r=44;r<126;r+=3){g.beginPath();g.arc(128,128,r,0,7);g.stroke()}
     g.fillStyle='#E07A5F';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.fillStyle='#FBEBD8';g.font='700 22px Caveat';g.textAlign='center';g.fillText('side b',128,126);g.font='700 14px Caveat';g.fillText('late night mix',128,146);g.fillStyle='#141216';g.beginPath();g.arc(128,128,4,0,7);g.fill()}));
-  const rec=add(platter,new THREE.CircleGeometry(.156,48),M('#fff',{map:lab,roughness:.28}),0,.0135,0,{cast:false});rec.rotation.x=-Math.PI/2;
-  add(tt,Cyl(.022,.022,.03,12),metal,.18,.085,-.12);const armG=new THREE.Group();armG.position.set(.18,.1,-.12);armG.rotation.y=-.6;tt.add(armG);
-  add(armG,Cyl(.005,.005,.24,6),metal,0,0,.12).rotation.x=Math.PI/2;add(armG,B(.025,.012,.04),metal,0,-.005,.245);
+  // the record lives in its sleeve behind the deck until it is played
+  tt.add(vDisc);add(vDisc,Cyl(.156,.156,.003,48),M('#141216',{roughness:.3}),0,0,0);const rec=add(vDisc,new THREE.CircleGeometry(.155,48),M('#fff',{map:lab,roughness:.28}),0,.0016,0,{cast:false});rec.rotation.x=-Math.PI/2;
+  const sleeveT=tex(cnv(256,256,g=>{g.fillStyle='#22324A';g.fillRect(0,0,256,256);g.fillStyle='#E9A65A';g.beginPath();g.arc(176,150,62,0,7);g.fill();g.fillStyle='#F4E6CF';g.font='700 40px Caveat';g.fillText('late night',20,50);g.font='800 22px "DM Sans"';g.fillText('JAZZ · LP',22,80);g.strokeStyle='rgba(244,230,207,.45)';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(22,110+i*16);g.lineTo(84,110+i*16);g.stroke()}}));
+  const SL={x:-.04,y:.163,z:-.212,rx:-.1};const sleeve=new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.008),[M('#22324A'),M('#22324A'),M('#22324A'),M('#22324A'),M('#fff',{map:sleeveT,roughness:.7}),M('#22324A')]);sleeve.position.set(SL.x,SL.y,SL.z);sleeve.rotation.x=SL.rx;sleeve.castShadow=true;tt.add(sleeve);
+  const ON={x:-.04,y:.0855,z:0};vDisc.position.set(SL.x,SL.y,SL.z);vDisc.rotation.x=Math.PI/2+SL.rx;
+  deckPlay=done=>{deck.busy=true;deck.on=true;gsap.killTweensOf([vDisc.position,vDisc.rotation,deck]);const tl=gsap.timeline({onComplete:()=>{deck.busy=false}});
+    tl.to(vDisc.position,{y:.5,duration:.6,ease:'power2.out'}).to(vDisc.position,{z:ON.z,x:ON.x,y:.22,duration:.65,ease:'power1.inOut'}).to(vDisc.rotation,{x:0,duration:.65,ease:'power1.inOut'},'<')
+      .to(vDisc.position,{y:ON.y,duration:.35,ease:'power2.in'}).to(deck,{spin:3.3,duration:1.2,ease:'power1.in'})
+      .to(armRef.rotation,{x:-.07,duration:.2},'<').to(armRef.rotation,{y:-.45,duration:.75,ease:'sine.inOut'},'<.15').to(armRef.rotation,{x:0,duration:.3,ease:'power1.in',onComplete:()=>done&&done()})};
+  deckStop=()=>{deck.busy=true;deck.on=false;gsap.killTweensOf([vDisc.position,vDisc.rotation,deck,armRef.rotation]);const tl=gsap.timeline({onComplete:()=>{deck.busy=false}});
+    tl.to(armRef.rotation,{x:-.07,duration:.2}).to(armRef.rotation,{y:0,duration:.6,ease:'sine.inOut'}).to(armRef.rotation,{x:0,duration:.2}).to(deck,{spin:0,duration:1.4,ease:'power2.out'},0)
+      .to(vDisc.position,{y:.22,duration:.4,ease:'power2.out'},1.5).to(vDisc.rotation,{x:Math.PI/2+SL.rx,duration:.6,ease:'power1.inOut'}).to(vDisc.position,{x:SL.x,z:SL.z,y:.5,duration:.6,ease:'power1.inOut'},'<')
+      .to(vDisc.position,{y:SL.y,duration:.55,ease:'power2.inOut'})};
+  add(tt,Cyl(.022,.022,.03,12),metal,.18,.085,-.12);const armG=new THREE.Group();armG.position.set(.18,.1,-.12);armG.rotation.y=0;armRef=armG;tt.add(armG);
+  const armM=new THREE.MeshStandardMaterial({color:'#D3D7DC',metalness:.75,roughness:.28});add(armG,Cyl(.005,.005,.24,6),armM,0,0,.12).rotation.x=Math.PI/2;add(armG,B(.025,.012,.04),armM,0,-.005,.245);
   add(vinyl,B(.26,.38,.24),M('#5A3D2B',{roughness:.6}),.42,y0+H+.19,0);add(vinyl,new THREE.CircleGeometry(.085,28),M('#241A14',{roughness:.9}),.42,y0+H+.16,.121,{cast:false});add(vinyl,new THREE.CircleGeometry(.035,20),M('#241A14'),.42,y0+H+.31,.121,{cast:false});
   item('vinyl',vinyl,{title:'Record player',hint:'put on some jazz',action:'vinyl'})}
 makePlant('Peace lily',vinyl,new THREE.Vector3(.08,.72,.04),{potR:.075,scale:.9,pot:'#D8C9B4',flowerCol:'#FFFFFF',leafS:.16,hTop:.28});
@@ -1087,7 +1101,7 @@ let waveStick=()=>{},popAlbums=()=>{};
   const inner=new THREE.MeshPhysicalMaterial({color:'#959CA5',roughness:.3,metalness:.3,clearcoat:.7});
   [-1,1].forEach(s=>{const b=add(stick,new RoundedBoxGeometry(.028,.098,.05,3,.01),inner,0,gY,0,{cast:false});b.rotation.z=s*Math.PI/4});
   const teal=new THREE.MeshPhysicalMaterial({color:'#46D8C8',roughness:.1,clearcoat:1,clearcoatRoughness:.06,emissive:'#22C9B4',emissiveIntensity:.6,transparent:true,opacity:.8,depthWrite:false});
-  const plus=new THREE.Group();plus.position.set(0,gY,0);plus.rotation.z=-.2;stick.add(plus);
+  const plus=new THREE.Group();plus.position.set(0,gY,0);plus.rotation.z=0;stick.add(plus);
   [0,Math.PI/2].forEach(r=>{const b=add(plus,new RoundedBoxGeometry(.027,.148,.026,3,.006),teal,0,0,.05,{cast:false});b.rotation.z=r;b.renderOrder=3;[-1,1].forEach(e=>{const w=add(plus,new RoundedBoxGeometry(.027,.026,.07,3,.006),teal,0,0,0,{cast:false});w.position.set(-Math.sin(r)*e*.061,Math.cos(r)*e*.061,.022);w.rotation.z=r;w.renderOrder=3})});
   const globe=new THREE.MeshPhysicalMaterial({color:'#F7FAFB',roughness:.45,transparent:true,opacity:.36,clearcoat:.9,clearcoatRoughness:.15,emissive:'#EFFFFC',emissiveIntensity:.38,depthWrite:false});
   const gm=add(stick,new THREE.SphereGeometry(gR,40,28),globe,0,gY,0,{cast:false});gm.renderOrder=2;
@@ -1246,9 +1260,9 @@ for(let i=0;i<RAIN;i++){const x=rand(-22,22),y=rand(-4,15),z=rand(-18,-5.5);rain
 rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rainMat=new THREE.LineBasicMaterial({color:new THREE.Color(.78,.84,1),transparent:true,opacity:0});scene.add(new THREE.LineSegments(rainGeo,rainMat));
 const SNOW=1300,snowGeo=new THREE.BufferGeometry(),snowPos=new Float32Array(SNOW*3),snowSeed=new Float32Array(SNOW);
-for(let i=0;i<SNOW;i++){snowPos.set([rand(-22,22),rand(-4,15),rand(-18,-3.35)],i*3);snowSeed[i]=rand(0,100)}
+for(let i=0;i<SNOW;i++){snowPos.set([rand(-22,22),rand(-4,15),rand(-18,-6.5)],i*3);snowSeed[i]=rand(0,100)}
 snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
-const snowMat=new THREE.PointsMaterial({map:softDot,size:.1,transparent:true,opacity:0,depthWrite:false,color:new THREE.Color(1.3,1.3,1.4)});scene.add(new THREE.Points(snowGeo,snowMat));
+const snowMat=new THREE.PointsMaterial({map:softDot,size:.085,transparent:true,opacity:0,depthWrite:false,color:new THREE.Color(1.3,1.3,1.4)});scene.add(new THREE.Points(snowGeo,snowMat));
 
 /* =====================================================================
    SOUND — everything is synthesised, no audio files
@@ -1366,7 +1380,7 @@ const actions={
   guitar(){strum();gsap.fromTo(guitar.rotation,{z:.035},{z:0,duration:1.4,ease:'elastic.out(1,.25)'});const p=guitar.localToWorld(new THREE.Vector3(0,.45,.1));for(let i=0;i<4;i++)setTimeout(()=>floatSprite(noteTexs[i%2],p.clone().add(new THREE.Vector3(rand(-.1,.1),.1,rand(-.05,.05))),{size:.12,life:2,vy:.3}),i*180);toast(['🎸 a little strum','🎸 still learning that riff','🎸 campfire songs, mostly'][Math.random()*3|0])},
   gloves(){sfx.whoosh();gloveArr.forEach((g,i)=>gsap.fromTo(g.rotation,{x:.5},{x:0,duration:1.6,delay:i*.12,ease:'elastic.out(1,.3)'}));toast(['🥊 one-two!','🥊 jab, cross, hook','🥊 boxing keeps my head clear'][Math.random()*3|0])},
   radio(){playStation('radio')},
-  vinyl(){playStation('vinyl')},
+  vinyl(){if(deck.busy)return;if(!(S.on&&S.mode==='vinyl')&&!deck.on){audio();deckPlay(()=>playStation('vinyl'))}else playStation('vinyl')},
   globe(){sfx.whoosh();gsap.to(ball.rotation,{y:ball.rotation.y+Math.PI*6,duration:2.4,ease:'power3.out'});toast(['🌍 somewhere new, someday','spin… stop… that\u2019s the next trip','the world is big and I want to build for it'][Math.random()*3|0])},
   fairy(){state.fairyMode=(state.fairyMode+1)%3;sfx.click();quest('fairy');toast(['✨ warm glow','🌈 rainbow mode','💫 twinkle chase'][state.fairyMode])},
   cat(){pets++;quest('pet');purrUntil=clock3.elapsedTime+2.8;sfx.purr(2.4);
@@ -1459,10 +1473,10 @@ focus=key=>{const o=items.find(i=>i.userData.key===key);if(!o||busy||openKey===k
   Object.assign(controls,{minDistance:.4,minPolarAngle:.1,maxPolarAngle:2.4,minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity});
   const dur=flyTo(pos,target);if(isMobile())gsap.to(view,{shift:.33,duration:dur,ease:easeCine,onUpdate:applyView});intro[key]?.();openKey=key};
 /* the window: glide up close to the glass and look out over the valley; any click steps back inside */
-const lookOut=()=>{if(busy||openKey)return;setHover(null);before.pos.copy(camera.position);before.target.copy(controls.target);
+const lookOut=()=>{if(busy||openKey)return;gsap.to(viewK,{k:1,duration:1.2,delay:.6,ease:'power1.inOut',overwrite:true});setHover(null);before.pos.copy(camera.position);before.target.copy(controls.target);
   const tall=innerWidth<innerHeight;flyTo(new THREE.Vector3(WCX,2.5,tall?-1.4:-1.9),new THREE.Vector3(WCX,1.85,-16),2.2);openKey='view';quest('view');
   setTimeout(()=>{if(openKey==='view')toast('click anywhere to step back inside')},2300)};
-const unfocus=()=>{if(!openKey)return;const k=openKey;openKey=null;outro[k]?.();const dur=flyTo(before.pos,before.target,0,()=>{controls.enabled=true;Object.assign(controls,LIMITS)});gsap.to(view,{shift:0,duration:dur,ease:easeCine,onUpdate:applyView})};
+const unfocus=()=>{if(!openKey)return;const k=openKey;if(k==='view')gsap.to(viewK,{k:0,duration:1.2,ease:'power1.inOut',overwrite:true});openKey=null;outro[k]?.();const dur=flyTo(before.pos,before.target,0,()=>{controls.enabled=true;Object.assign(controls,LIMITS)});gsap.to(view,{shift:0,duration:dur,ease:easeCine,onUpdate:applyView})};
 
 /* =====================================================================
    APPLY ENVIRONMENT EVERY FRAME
@@ -1530,7 +1544,7 @@ function applyEnv(t,dt){
   shaftU.uK.value=(ss(.4,1,tod)*(1-over)*clear+(1-tod)*.3*moonA)*(1-cov*.8);shaftU.uCol.value.copy(sunL.color);shaftU.uTime.value=RM?0:t;
   curtainMat.emissiveIntensity=.04+.2*ss(.3,1,tod)*clear;
   // weather visuals
-  rainMat.opacity=env.rain*.09;snowMat.opacity=env.snow*.75;rainGlassMat.opacity=env.rain*.5;frostMat.opacity=env.snow*.3;
+  rainMat.opacity=env.rain*.09;snowMat.opacity=env.snow*.75;rainGlassMat.opacity=env.rain*.5;frostMat.opacity=env.snow*.3*(1-viewK.k);
   env.snowAcc=Math.min(1,Math.max(0,env.snowAcc+(env.snow>.5?dt*.035:-dt*(.06+env.rain*.12))));const sa=Math.max(.001,env.snowAcc);
   sillSnow.scale.set(1,1,1);sillSnow.scale.x=sa;sillSnow.visible=sa>.01;transomSnow.scale.x=sa;transomSnow.visible=sa>.01;sillSnow.position.y=1.03+.06*sa;
   // ambience
@@ -1593,7 +1607,7 @@ const CAMLO=new THREE.Vector3(-4.7,.35,WZ+.25),CAMHI=new THREE.Vector3(4.7,4.85,
 function frame(){const dt=Math.min(clock3.getDelta(),.05),t=clock3.elapsedTime;idleSway(dt);applyZoom(dt);controls.update();camera.position.clamp(CAMLO,CAMHI);applyEnv(t,dt);watchFPS();
   if(env.rain>.01){for(let i=0;i<RAIN;i++){const k=i*6;let y=rainPos[k+1]-rainSpd[i]*dt,x=rainPos[k]+rainSpd[i]*dt*.15;if(y<-4){y=15;x=rand(-22,22)}rainPos[k]=x;rainPos[k+1]=y;rainPos[k+3]=x+.1;rainPos[k+4]=y-.6}rainGeo.attributes.position.needsUpdate=true;if((glassTick++&1)===0)updateGlass(dt*2)}
   if(env.snow>.01){const gust=Math.sin(t*.4)*.5+.2;for(let i=0;i<SNOW;i++){const k=i*3;snowPos[k+1]-=dt*(.4+(snowSeed[i]%1)*.5);snowPos[k]+=(Math.sin(t*.8+snowSeed[i])*.3+gust)*dt;if(snowPos[k+1]<-4){snowPos[k+1]=15;snowPos[k]=rand(-22,22)}}snowGeo.attributes.position.needsUpdate=true}
-  swayCurtains(t);if(S.on&&S.mode==='vinyl')platter.rotation.y-=dt*3.3;
+  swayCurtains(t);platter.rotation.y-=dt*deck.spin;vDisc.rotation.y-=dt*deck.spin;if(!deck.busy){const want=!!(S.on&&S.mode==='vinyl');if(want!==deck.on)want?deckPlay():deckStop()}
   if(!RM){plants.forEach((p,i)=>{p.grow.rotation.z=Math.sin(t*.7+i*1.7)*.02;p.grow.rotation.x=Math.cos(t*.53+i)*.014});
     if(t>catNext&&t>purrUntil){catNext=t+rand(7,14);if(Math.random()<.55){const e=ears[Math.random()*2|0];gsap.fromTo(e.rotation,{x:-.18},{x:-.48,duration:.11,yoyo:true,repeat:1,ease:'sine.inOut'})}
       else gsap.fromTo(catTail.rotation,{y:0},{y:.14,duration:.7,yoyo:true,repeat:1,ease:'sine.inOut'})}}
