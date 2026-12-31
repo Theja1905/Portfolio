@@ -519,12 +519,13 @@ const DY=.985; // desk surface height
 const mon=new THREE.Group();mon.position.set(.45,DY,-2.58);mon.rotation.y=0;room.add(mon);
 add(mon,B(.44,.025,.27),metal,0,.012,0);add(mon,B(.07,.44,.05),metal,0,.23,-.05);
 add(mon,B(1.5,.9,.05),M('#1C1B22',{roughness:.5}),0,.78,0);
-const screenTex=tex(cnv(1024,600,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#2B2148');gr.addColorStop(1,'#5B3B5E');g.fillStyle=gr;g.fillRect(0,0,w,h);
+const SK=3,screenTex=tex(cnv(1024*SK,600*SK,(g,w,h)=>{g.scale(SK,SK);w=1024;h=600;g.imageSmoothingQuality='high';const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#2B2148');gr.addColorStop(1,'#5B3B5E');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,w,44);['#FF6B6B','#FFD06B','#6BE38C'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(26+i*24,22,7,0,7);g.fill()});
   g.fillStyle='#F6E7D0';g.font='500 54px Fraunces';g.fillText('Things I\u2019ve built',40,116);g.font='700 30px Caveat';g.fillStyle='#FFD9A0';g.fillText('click to open the folder ✦',44,156);
   projects.slice(0,6).forEach((p,i)=>{const x=40+(i%3)*322,y=186+(i/3|0)*204;g.fillStyle='rgba(255,255,255,.07)';rr(g,x,y,300,188,16);g.fill();
     const im=images[p.id];if(im){g.save();rr(g,x+10,y+10,280,128,10);g.clip();const s=Math.max(280/im.width,128/im.height);g.drawImage(im,x+150-im.width*s/2,y+74-im.height*s/2,im.width*s,im.height*s);g.restore()}
     g.fillStyle='#F6E7D0';g.font='700 22px "DM Sans"';g.fillText(p.title.length>22?p.title.slice(0,21)+'…':p.title,x+14,y+170)})}));
+screenTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:new THREE.Color(.8,.8,.8)});
 add(mon,new THREE.PlaneGeometry(1.42,.83),screenMat,0,.78,.027,{cast:false});
 const monLight=new THREE.PointLight('#B9A6FF',.6,2.8,2);monLight.position.set(0,.8,.5);mon.add(monLight);
