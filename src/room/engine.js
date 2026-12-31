@@ -818,6 +818,7 @@ function swayCurtains(t){curtains.forEach(({geo,base,s},ci)=>{const p=geo.attrib
   for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.3,bx=x+Math.cos(a)*.12,bz=z+Math.sin(a)*.12,top=new THREE.Vector3(x,5.2,z),bot=new THREE.Vector3(bx,y+.18,bz),len=top.distanceTo(bot);
     const c=add(room,Cyl(.006,.006,len,5),M('#E8D9C0',{roughness:1}),(x+bx)/2,(5.2+y+.18)/2,(z+bz)/2,{cast:false});c.lookAt(top);c.rotateX(Math.PI/2)}
   makePlant(i?'Ivy':'String of hearts',room,new THREE.Vector3(x,y,z),{kind:'trailing',pot:i?'#E9DCCB':'#D98C6E',potR:.13,scale:1.35,flowerCol:i?'#FFFFFF':'#F49AC1'})});
+let hugTeddy=()=>{};
 /* a plush terracotta beanbag: a tall, back-leaning teardrop with a seat pressed into the front, stitched gores,
    a cream woven cushion against the back and a sage knitted throw slung over the right shoulder */
 {const pf=new THREE.Group();pf.position.set(-3.85,0,-.8);pf.rotation.y=.85;room.add(pf);
@@ -884,7 +885,29 @@ function swayCurtains(t){curtains.forEach(({geo,base,s},ci)=>{const p=geo.attrib
     add(pf,mergeGeometries(tas),M('#8A986C',{roughness:1}),0,0,0,{cast:false})}
   // a paperback resting by the bag
   add(pf,new RoundedBoxGeometry(.24,.035,.17,2,.008),M('#E9D8C4',{roughness:.8}),-.7,.018,.45).rotation.y=.6;
-  add(pf,new RoundedBoxGeometry(.22,.03,.16,2,.008),M('#C98468',{roughness:.8}),-.68,.05,.44).rotation.y=.35}
+  add(pf,new RoundedBoxGeometry(.22,.03,.16,2,.008),M('#C98468',{roughness:.8}),-.68,.05,.44).rotation.y=.35
+  // a cuddly teddy bear sitting in the seat, leaning back on the cushion (click: a hug)
+  {const fur=cnv(256,256,(g,w,h)=>{const R=rng(88);g.fillStyle='#B98257';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const x=R()*w,y=R()*h,a=R()*6.3,l=2+R()*4;
+      g.strokeStyle=R()<.5?'rgba(235,190,140,.35)':'rgba(110,65,35,.3)';g.lineWidth=1+R();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
+    const fm=tex(fur,{repeat:[2,2]}),fb=new THREE.CanvasTexture(fur);fb.wrapS=fb.wrapT=THREE.RepeatWrapping;fb.repeat.set(2,2);
+    const furM=new THREE.MeshPhysicalMaterial({map:fm,bumpMap:fb,bumpScale:2.2,roughness:1,sheen:1,sheenRoughness:.6,sheenColor:new THREE.Color('#F6D3A8')});
+    const cream=new THREE.MeshPhysicalMaterial({color:'#F1DFC4',bumpMap:fb,bumpScale:1.4,roughness:1,sheen:.8,sheenColor:new THREE.Color('#FFF3E2')});
+    const bead=new THREE.MeshPhysicalMaterial({color:'#1E1614',roughness:.15,clearcoat:1}),bow=M('#E59AAE',{roughness:.7});
+    const bear=new THREE.Group();bear.position.set(0,.232,.07);bear.rotation.set(-.14,.08,0);bear.scale.setScalar(1.15);pf.add(bear);
+    const S=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=add(bear,new THREE.SphereGeometry(r,24,18),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+    S(.11,furM,0,.12,0,1,1.15,.9);S(.074,cream,0,.11,.068,1,1.12,.5);
+    const head=new THREE.Group();head.position.set(0,.3,.02);bear.add(head);
+    const H=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=add(head,new THREE.SphereGeometry(r,24,18),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+    H(.086,furM,0,0,0,1.05,.95,.95);H(.038,cream,0,-.018,.072,1.18,.85,.9);H(.012,bead,0,-.004,.106,1.35,.9,.8);
+    [-1,1].forEach(s=>{H(.009,bead,s*.031,.02,.074);H(.033,furM,s*.066,.066,-.004,1,1,.55);H(.02,cream,s*.066,.066,.012,1,1,.4)});
+    const mouth=new THREE.Mesh(new THREE.TorusGeometry(.011,.0018,6,16,Math.PI),bead);mouth.position.set(0,-.03,.103);mouth.rotation.set(0,0,Math.PI);head.add(mouth);
+    [-1,1].forEach(s=>{const a=S(.045,furM,s*.112,.15,.035,.8,1.6,.8);a.rotation.set(-.45,0,s*.55);S(.05,furM,s*.062,.035,.09,.9,.85,1.55);S(.031,cream,s*.062,.035,.163,1,1,.32)});
+    add(bear,new THREE.TorusGeometry(.062,.011,8,28),bow,0,.21,0,{cast:false}).rotation.x=Math.PI/2-.15;
+    [-1,1].forEach(s=>{const c=add(bear,new THREE.ConeGeometry(.022,.045,12),bow,s*.024,.205,.066,{cast:false});c.rotation.set(.1,0,s*Math.PI/2)});add(bear,new THREE.SphereGeometry(.012,12,10),bow,0,.205,.068,{cast:false});
+    item('teddy',bear,{title:'Teddy',hint:'give me a hug ♡',action:'teddy'});
+    hugTeddy=()=>{gsap.killTweensOf([bear.scale,head.rotation]);gsap.fromTo(bear.scale,{x:1.15,y:1.15,z:1.15},{x:1.15,y:1.15,z:1.15,keyframes:[{x:1.24,y:1.06,z:1.24,duration:.18},{x:1.12,y:1.19,z:1.12,duration:.22},{x:1.15,y:1.15,z:1.15,duration:.3}],ease:'sine.inOut'});
+      gsap.fromTo(head.rotation,{z:0},{z:0,keyframes:[{z:.22,duration:.3},{z:-.12,duration:.3},{z:0,duration:.35}],ease:'sine.inOut'})}}
+}
 /* soft contact shadow so the bag sinks into the rug */
 {const sh=tex(cnv(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,10,64,64,64);r.addColorStop(0,'rgba(40,20,10,.75)');r.addColorStop(.6,'rgba(40,20,10,.35)');r.addColorStop(1,'rgba(40,20,10,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}));
   const m=add(room,new THREE.PlaneGeometry(1.75,1.75),new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false,opacity:.7}),-3.85,.007,-.8,{cast:false});m.rotation.x=-Math.PI/2;m.renderOrder=2}
@@ -1373,6 +1396,7 @@ const weatherCycle=['clear','rain','snow'];
 const actions={
   lightstick(){const on=waveStick();sfx.click();toast(on?'💚 TXT fighting!':'lightstick off')},
   albums(){popAlbums();sfx.page();toast('💿 ten albums and counting')},
+  teddy(){hugTeddy();sfx.click();toast('🧸 big hug!')},
   lamp(){state.lampOn=!state.lampOn;sfx.click();toast(state.lampOn?'💡 lamp on':'lamp off')},
   lantern(){state.lanternOn=!state.lanternOn;sfx.click();gsap.fromTo(lantern.rotation,{z:.15},{z:0,duration:1.6,ease:'elastic.out(1,.3)'})},
   clock(){setTime(state.time==='night'?'golden':'night')},
