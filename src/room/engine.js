@@ -678,7 +678,7 @@ function makePlant(name,parent,pos,{pot='#D8C9B4',potR=.11,scale=1,leaves=8,leaf
     for(let i=0;i<11;i++){const l=leafMesh(i%2?'#5FA066':'#4E8E55',.07+Math.random()*.03);l.rotation.set(-.4-Math.random()*.5,i*.57,0);grow.add(l)}}
   const flowers=blooms;if(kind!=='flowering')for(let i=0;i<(kind==='trailing'?4:3);i++){const fk=kind==='leafy'&&scale>2?.6:1,f=flowerMesh(flowerCol,fk);f.userData.k=fk;const a=i*2.1+rand(0,.5);
     f.position.set(Math.cos(a)*.07,kind==='trailing'?-.08*i:hTop*rand(.7,1),Math.sin(a)*.07+(kind==='trailing'?.08:0));grow.add(f);flowers.push(f)}
-  p.userData={};const data={name,grow,flowers,buds:flowers.map(f=>budFor(f,flowerCol,f.userData.k||1)),level:0,busy:false,hTop};plants.push(data);mergeFoliage(grow,[...flowers,...data.buds]);
+  p.userData={};const data={name,grow,flowers,buds:flowers.map(f=>budFor(f,flowerCol,f.userData.k||1)),level:0,busy:false,hTop,potTop:potR*1.38,potR};plants.push(data);mergeFoliage(grow,[...flowers,...data.buds]);
   item('plant',p,{title:name,hint:'water me 💧',action:'plant',plant:data});return p}
 makePlant('Geranium',room,new THREE.Vector3(-1.95,1.08,WZ+.17),{kind:'flowering',scale:1.1,pot:'#E7B9A4',flowerCol:'#EE6F9A',hTop:.3});
 makePlant('Succulent',room,new THREE.Vector3(2.28,1.08,WZ+.17),{kind:'succulent',pot:'#E9E1D4',potR:.08,flowerCol:'#FF8A65',hTop:.2});
@@ -693,7 +693,9 @@ const can=new THREE.Group();can.visible=false;scene.add(can);
   add(can,new THREE.TorusGeometry(.09,.015,8,20,Math.PI),cm,-.02,.22,0).rotation.set(0,0,.2)}
 const canTip=new THREE.Object3D();canTip.position.set(.32,.25,0);can.add(canTip);
 const DROPS=60,drops=[];for(let i=0;i<DROPS;i++){const d=add(scene,Sph(.012,6,5),new THREE.MeshBasicMaterial({color:'#9FD3FF',transparent:true,opacity:.85}),0,-99,0,{cast:false});d.userData.v=new THREE.Vector3();d.userData.life=0;drops.push(d)}
-let pouring=false,canDir=1;
+let pouring=false,canDir=1;const aim=new THREE.Vector3();let aimR=.05;
+// where the spout tip sits (relative to the can) once it has tipped forward by .75 rad
+const TIPX=.32*Math.cos(.75)+.25*Math.sin(.75),TIPY=-.32*Math.sin(.75)+.25*Math.cos(.75);
 
 /* ---------- Mochi the cat (click: pet) — a curled-up ginger tabby, asleep on a cushion ---------- */
 const cat=new THREE.Group();cat.position.set(-.95,1.08,WZ+.19);cat.rotation.y=.3;room.add(cat);
@@ -1460,7 +1462,9 @@ const actions={
     else toast(['purrrrr…','Mochi leans into the scritches','*slow blink* (that\u2019s cat for I love you)','Mochi stretches a tiny bit',`pets today: ${pets}`][(pets-1)%5])},
   plant(o){const p=o.userData.plant;if(p.busy)return;p.busy=true;quest('water');
     const wp=o.getWorldPosition(new THREE.Vector3()),top=p.hTop*o.scale.y;
-    canDir=wp.x<-1.2?-1:1;can.position.set(wp.x-canDir*.42,wp.y+top+.25,wp.z+.08);can.rotation.set(0,canDir<0?Math.PI:0,0);can.scale.setScalar(.001);can.visible=true;
+    // aim: the spout ends up just over the middle of this pot, and every drop is thrown so it lands inside the rim
+    canDir=wp.x<-1.2?-1:1;o.localToWorld(aim.set(0,p.potTop||.15,0));aimR=(p.potR||.1)*.55*o.getWorldScale(_va).x;const H=Math.max(.32,top+.14);
+    can.position.set(aim.x-canDir*(TIPX+.03),aim.y+H-TIPY,aim.z);can.rotation.set(0,canDir<0?Math.PI:0,0);can.scale.setScalar(.001);can.visible=true;
     const tl=gsap.timeline({onComplete:()=>{can.visible=false;grow()}});
     tl.to(can.scale,{x:1,y:1,z:1,duration:.35,ease:'back.out(2)'}).to(can.rotation,{z:-.75,duration:.45,ease:'power2.inOut',onComplete:()=>{pouring=true;sfx.water()}})
       .to({},{duration:1.3,onComplete:()=>pouring=false}).to(can.rotation,{z:0,duration:.35}).to(can.scale,{x:.001,y:.001,z:.001,duration:.3,ease:'back.in(2)'});
@@ -1689,7 +1693,7 @@ function frame(){const dt=Math.min(clock3.getDelta(),.05),t=clock3.elapsedTime;i
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.age+=dt;f.s.position.y+=f.vy*dt;f.s.position.x+=f.drift*dt;f.s.material.opacity=Math.sin(Math.min(1,f.age/f.life)*Math.PI);
     if(f.age>f.life){scene.remove(f.s);f.s.material.dispose();floaters.splice(i,1)}}
   // watering-can droplets
-  if(pouring){for(let k=0;k<2;k++){const d=drops.find(d=>d.userData.life<=0);if(d){canTip.getWorldPosition(d.position);d.userData.v.set(rand(.2,.5)*canDir,rand(-.2,.1),rand(-.1,.1));d.userData.life=.9}}}
+  if(pouring){for(let k=0;k<2;k++){const d=drops.find(d=>d.userData.life<=0);if(d){canTip.getWorldPosition(d.position);const a=rand(0,6.3),r=Math.sqrt(Math.random())*aimR,tx=aim.x+Math.cos(a)*r,tz=aim.z+Math.sin(a)*r,vy=rand(-.15,0),h=Math.max(.03,d.position.y-aim.y),tf=(vy+Math.sqrt(vy*vy+19.6*h))/9.8;d.userData.v.set((tx-d.position.x)/tf,vy,(tz-d.position.z)/tf);d.userData.life=tf}}}
   drops.forEach(d=>{if(d.userData.life>0){d.userData.life-=dt;d.userData.v.y-=9.8*dt;d.position.addScaledVector(d.userData.v,dt);if(d.userData.life<=0)d.position.y=-99}});
   if(!renderer.shadowMap.autoUpdate&&(Q.frame++%3===0))renderer.shadowMap.needsUpdate=true;
   bloom.enabled=Q.bloom;composer.render()} // one render path always, so hovering never changes how light looks
