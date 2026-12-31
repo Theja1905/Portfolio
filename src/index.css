@@ -160,7 +160,9 @@ button { font: inherit; }
 .chapter .org { font: 500 14px var(--body); opacity: 0.65; margin-top: 3px; }
 .chapter ul { margin: 10px 0 0 18px; font: 400 15px/1.6 var(--body); opacity: 0.85; }
 
-.about-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: 20px; margin: 22px 0 18px; border: 1px solid var(--line); }
+.p-title:has(.avatar) { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.avatar { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 2px solid var(--glow); box-shadow: 0 0 0 5px rgba(255, 214, 160, 0.12); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.9); transform-origin: 50% 40%; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
 .fact { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
 .fact b { display: block; font: 500 20px var(--serif); }

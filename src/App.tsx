@@ -52,7 +52,6 @@ export default function App() {
     return w === 'rain' || w === 'snow' ? w : 'clear';
   });
   const [sound, setSound] = useState(false);
-  const [clock, setClock] = useState({ time: '18:36', note: 'clear skies · golden hour' });
   const [quests, setQuests] = useState<QuestKey[]>(() => {
     try {
       return (JSON.parse(read('room-quests') || '[]') as string[]).filter((q): q is QuestKey => q in QUESTS);
@@ -110,7 +109,6 @@ export default function App() {
         hover: (h) => setHover(h),
         toast: (m) => showToast(m),
         quest: (q) => setQuests((prev) => (prev.includes(q) ? prev : [...prev, q])),
-        clock: (t, note) => setClock({ time: t, note }),
         time: (t) => setTime(t),
         weather: (w) => setWeather(w),
         sound: (s) => setSound(s),
@@ -269,9 +267,6 @@ export default function App() {
       <div className="ui hint fade">
         <span>drag to look around</span>
         <span>scroll to lean in</span>
-        <span>
-          click anything &middot; <b>try petting the cat</b>
-        </span>
       </div>
 
       <div className="ui side fade">
@@ -292,9 +287,6 @@ export default function App() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="now">
-          <p className="w">{clock.note}</p>
         </div>
       </div>
 

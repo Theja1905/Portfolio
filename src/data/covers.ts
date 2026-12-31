@@ -17,6 +17,159 @@ const frame = (id: string, bg: [string, string], body: string, label: string) =>
   <rect width="${W}" height="${H}" fill="url(#${id}-vig)"/>
 </svg>`;
 
+/* Food Fight Grand Prix: a racetrack winding across a checkered diner tabletop, seen low from the start line */
+function foodFight(): string {
+  const F = 260;
+  const HZ = 150;
+  const CAM = 1.6;
+  const P = (x: number, z: number): [number, number] => [320 + (x * F) / z, HZ + (CAM * F) / z];
+  const pt = (x: number, z: number) => P(x, z).map((v) => v.toFixed(1)).join(' ');
+  const quad = (a: [number, number], b: [number, number], c: [number, number], d: [number, number], fill: string, extra = '') =>
+    `<path d="M${pt(...a)} L${pt(...b)} L${pt(...c)} L${pt(...d)} Z" fill="${fill}"${extra}/>`;
+  const FAR = 7;
+
+  // checkered tablecloth
+  let cloth = '';
+  for (let zi = 0; zi < 12; zi++)
+    for (let xi = -9; xi < 9; xi++) {
+      const z0 = 1.45 + zi * 0.48;
+      const z1 = Math.min(FAR, z0 + 0.48);
+      if (z0 >= FAR) continue;
+      const x0 = xi * 0.5;
+      const x1 = x0 + 0.5;
+      if ((xi + zi) % 2 === 0) cloth += quad([x0, z0], [x1, z0], [x1, z1], [x0, z1], '#F6E6CC');
+    }
+
+  // the track: a winding ribbon with alternating kerbs and a dashed centre line
+  const N = 70;
+  const cx = (z: number) => 1.5 * Math.sin(z * 1.25 - 0.6) - 0.15;
+  const pts: { l: [number, number]; r: [number, number]; lk: [number, number]; rk: [number, number]; c: [number, number] }[] = [];
+  for (let i = 0; i <= N; i++) {
+    const z = 1.5 + ((FAR - 0.25 - 1.5) * i) / N;
+    const x = cx(z);
+    const dx = cx(z + 0.01) - x;
+    const len = Math.hypot(dx, 0.01);
+    const nx = 0.01 / len;
+    const nz = -dx / len;
+    const W = 0.5;
+    const K = 0.11;
+    pts.push({
+      l: [x - nx * W, z - nz * W],
+      r: [x + nx * W, z + nz * W],
+      lk: [x - nx * (W + K), z - nz * (W + K)],
+      rk: [x + nx * (W + K), z + nz * (W + K)],
+      c: [x, z],
+    });
+  }
+  const road = `<path d="M${pts.map((p) => pt(...p.l)).join(' L')} L${pts
+    .slice()
+    .reverse()
+    .map((p) => pt(...p.r))
+    .join(' L')} Z" fill="#3B3238"/>`;
+  let kerbs = '';
+  for (let i = 0; i < N; i++) {
+    const col = Math.floor(i / 2) % 2 ? '#FFF6EA' : '#E23D3D';
+    kerbs += quad(pts[i].lk, pts[i + 1].lk, pts[i + 1].l, pts[i].l, col) + quad(pts[i].r, pts[i + 1].r, pts[i + 1].rk, pts[i].rk, col);
+  }
+  let dashes = '';
+  for (let i = 3; i < N - 2; i += 5) dashes += `<line x1="${pt(...pts[i].c).replace(' ', '" y1="')}" x2="${pt(...pts[i + 2].c).replace(' ', '" y2="')}" stroke="#FFD166" stroke-width="${(8 / pts[i].c[1]).toFixed(1)}" stroke-linecap="round" opacity=".85"/>`;
+
+  // chequered start / finish line across the road
+  let start = '';
+  const s0 = 7;
+  for (let row = 0; row < 2; row++)
+    for (let k = 0; k < 8; k++) {
+      if ((row + k) % 2) continue;
+      const a = pts[s0 + row];
+      const b = pts[s0 + row + 1];
+      const lerp = (p: [number, number], q: [number, number], t: number): [number, number] => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      start += quad(lerp(a.l, a.r, k / 8), lerp(a.l, a.r, (k + 1) / 8), lerp(b.l, b.r, (k + 1) / 8), lerp(b.l, b.r, k / 8), '#FFF6EA');
+    }
+
+  // karts, drawn at their spot on the track and scaled for distance
+  const at = (i: number, dx = 0) => {
+    const [x, z] = pts[i].c;
+    const [sx, sy] = P(x + dx, z);
+    return { sx, sy, s: F / z / 150 };
+  };
+  const wheels = (w: number) => `<ellipse cx="${-w}" cy="0" rx="13" ry="14" fill="#1E1719"/><ellipse cx="${w}" cy="0" rx="13" ry="14" fill="#1E1719"/><ellipse cx="${-w}" cy="0" rx="5" ry="5" fill="#9A8E92"/><ellipse cx="${w}" cy="0" rx="5" ry="5" fill="#9A8E92"/>`;
+  const shadow = `<ellipse cx="0" cy="12" rx="70" ry="11" fill="#000" opacity=".28"/>`;
+  const burger = (() => {
+    const { sx, sy, s } = at(20, 0.05);
+    return `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${s.toFixed(3)})">${shadow}
+      <g opacity=".55" stroke="#FFF6EA" stroke-width="4" stroke-linecap="round"><line x1="-96" y1="-34" x2="-150" y2="-30"/><line x1="-92" y1="-14" x2="-170" y2="-10"/><line x1="-90" y1="-52" x2="-130" y2="-50"/></g>
+      ${wheels(46)}
+      <path d="M-62 -6 h124 a8 8 0 0 1 0 14 h-124 a8 8 0 0 1 0 -14 z" fill="#E9A64C"/>
+      <rect x="-64" y="-20" width="128" height="16" rx="8" fill="#6B3420"/>
+      <path d="M-66 -22 l10 8 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l6 4 v-6 h-132 z" fill="#F5C518"/>
+      <rect x="-68" y="-30" width="136" height="9" rx="4.5" fill="#5FA54A"/>
+      <path d="M-62 -30 a62 44 0 0 1 124 0 z" fill="#F2A541"/>
+      ${[[-34, -52], [-12, -62], [12, -60], [34, -50], [0, -46], [-22, -40], [24, -40]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" fill="#FFF1D0" transform="rotate(${x / 2} ${x} ${y})"/>`).join('')}
+      <circle cx="0" cy="-84" r="13" fill="#FFF6EA"/><path d="M-13 -86 a13 13 0 0 1 26 0 z" fill="#E23D3D"/><rect x="-8" y="-88" width="16" height="5" rx="2.5" fill="#2A1A1E" opacity=".75"/>
+      <text x="44" y="-38" font-family="Arial Black, Impact, sans-serif" font-size="20" fill="#C8323B">1</text>
+    </g>`;
+  })();
+  const hotdog = (() => {
+    const { sx, sy, s } = at(38, -0.05);
+    return `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${s.toFixed(3)})">${shadow}${wheels(48)}
+      <rect x="-74" y="-30" width="148" height="34" rx="17" fill="#E9B26A"/>
+      <rect x="-80" y="-44" width="160" height="22" rx="11" fill="#C9583A"/>
+      <path d="M-66 -40 q11 -10 22 0 q11 10 22 0 q11 -10 22 0 q11 10 22 0 q11 -10 22 0 q11 10 22 0" stroke="#F5C518" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="0" cy="-60" r="12" fill="#FFF6EA"/><path d="M-12 -62 a12 12 0 0 1 24 0 z" fill="#3E5C76"/>
+    </g>`;
+  })();
+  const donut = (() => {
+    const { sx, sy, s } = at(52, 0.1);
+    return `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${s.toFixed(3)})">${shadow}${wheels(42)}
+      <ellipse cx="0" cy="-22" rx="62" ry="30" fill="#E9A64C"/><ellipse cx="0" cy="-26" rx="58" ry="25" fill="#F49AC1"/><ellipse cx="0" cy="-26" rx="18" ry="8" fill="#3B3238"/>
+      ${[[-34, -30, '#FFF6EA'], [28, -36, '#7FD4FF'], [-10, -42, '#F5C518'], [36, -20, '#5FA54A'], [-40, -18, '#7FD4FF']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="9" height="3" rx="1.5" fill="${c}"/>`).join('')}
+    </g>`;
+  })();
+
+  // table-side scenery: a giant ketchup and mustard bottle, a fries cup
+  const prop = (x: number, z: number, body: string) => {
+    const [sx, sy] = P(x, z);
+    return `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${(F / z / 150).toFixed(3)})"><ellipse cx="0" cy="4" rx="44" ry="9" fill="#000" opacity=".22"/>${body}</g>`;
+  };
+  const bottle = (c: string, cap: string, label: string) =>
+    `<path d="M-32 0 v-120 q0 -26 20 -36 v-26 h24 v26 q20 10 20 36 v120 z" fill="${c}"/><rect x="-8" y="-206" width="16" height="26" rx="5" fill="${cap}"/><rect x="-32" y="-96" width="64" height="44" fill="#FFF6EA" opacity=".92"/><text x="0" y="-67" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="10" fill="${c}">${label}</text><rect x="-24" y="-150" width="8" height="140" rx="4" fill="#fff" opacity=".22"/>`;
+  const fries = `${[-22, -12, -2, 8, 18, 26, -28].map((x, i) => `<rect x="${x}" y="${-108 - (i % 3) * 14}" width="9" height="70" rx="3" fill="#F5C518" transform="rotate(${(x / 4).toFixed(1)} ${x} -40)"/>`).join('')}<path d="M-40 -60 h80 l-10 60 h-60 z" fill="#E23D3D"/><path d="M-20 -60 a20 14 0 0 0 40 0" fill="#FFF6EA"/>`;
+  const props = prop(-3.1, 5.6, bottle('#D7263D', '#FFF6EA', 'KETCHUP')) + prop(-2.2, 6.4, bottle('#F2B91C', '#D7263D', 'MUSTARD')) + prop(3.3, 4.8, fries);
+
+  const [lx, ly] = P(-4.5, FAR);
+  const [rx] = P(4.5, FAR);
+  const rays = Array.from({ length: 14 }, (_, i) => {
+    const a0 = Math.PI + (i * Math.PI) / 14;
+    const a1 = a0 + Math.PI / 28;
+    return `<path d="M320 ${HZ + 40} L${(320 + Math.cos(a0) * 700).toFixed(0)} ${(HZ + 40 + Math.sin(a0) * 700).toFixed(0)} L${(320 + Math.cos(a1) * 700).toFixed(0)} ${(HZ + 40 + Math.sin(a1) * 700).toFixed(0)} Z" fill="#FFE3A8" opacity=".13"/>`;
+  }).join('');
+
+  return frame(
+    'ff',
+    ['#FF9F5A', '#C8323B'],
+    `
+  ${rays}
+  <circle cx="320" cy="${HZ + 40}" r="120" fill="#FFD9A0" opacity=".35" filter="url(#ff-soft)"/>
+  <rect x="0" y="${(ly - 14).toFixed(0)}" width="${W}" height="${H}" fill="#2A1A1E" opacity=".35"/>
+  <path d="M${lx.toFixed(1)} ${ly.toFixed(1)} L${rx.toFixed(1)} ${ly.toFixed(1)} L${W + 400} ${H + 200} L-400 ${H + 200} Z" fill="#D9384A"/>
+  ${cloth}
+  <rect x="${(lx - 4).toFixed(1)}" y="${(ly - 6).toFixed(1)}" width="${(rx - lx + 8).toFixed(1)}" height="7" rx="3.5" fill="#E8E1DA"/>
+  ${props}
+  ${road}${kerbs}${dashes}${start}
+  ${donut}${hotdog}${burger}
+  <g transform="translate(34 74) rotate(-5)">
+    <text x="4" y="6" font-family="Arial Black, Impact, sans-serif" font-size="50" fill="#2A1A1E">FOOD FIGHT</text>
+    <text x="0" y="0" font-family="Arial Black, Impact, sans-serif" font-size="50" fill="#FFD166" stroke="#2A1A1E" stroke-width="3" paint-order="stroke">FOOD FIGHT</text>
+    <g transform="translate(0 18)">
+      <rect x="0" y="0" width="236" height="34" rx="4" fill="#2A1A1E"/>
+      ${Array.from({ length: 4 }, (_, i) => `<rect x="${4 + (i % 2) * 8}" y="${4 + Math.floor(i / 2) * 13}" width="8" height="13" fill="#FFF6EA"/><rect x="${216 + (i % 2) * 8}" y="${4 + Math.floor(i / 2) * 13}" width="8" height="13" fill="#FFF6EA"/>`).join('')}
+      <text x="118" y="25" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="19" letter-spacing="6" fill="#FFF6EA">GRAND PRIX</text>
+    </g>
+  </g>`,
+    'Food Fight Grand Prix',
+  );
+}
+
 const art: Record<CoverId, () => string> = {
   trace: () =>
     frame(
@@ -45,23 +198,7 @@ const art: Record<CoverId, () => string> = {
       'TRACE',
     ),
 
-  foodfight: () =>
-    frame(
-      'ff',
-      ['#C8323B', '#8E1E2A'],
-      `
-  <g transform="translate(0 210) skewX(-28)">${Array.from({ length: 36 }, (_, i) =>
-    Array.from({ length: 6 }, (_, j) => ((i + j) % 2 ? `<rect x="${i * 30}" y="${j * 30}" width="30" height="30" fill="#F6E2C0" opacity=".9"/>` : '')).join(''),
-  ).join('')}</g>
-  <ellipse cx="330" cy="228" rx="250" ry="92" fill="none" stroke="#2A2328" stroke-width="44"/>
-  <ellipse cx="330" cy="228" rx="250" ry="92" fill="none" stroke="#FFF6EA" stroke-width="2" stroke-dasharray="14 12"/>
-  <g transform="translate(470 150)"><ellipse cx="0" cy="38" rx="56" ry="10" fill="#000" opacity=".25"/><path d="M-50 10 a50 34 0 0 1 100 0 z" fill="#F2A541"/>${[-30, -10, 12, 30].map((x) => `<ellipse cx="${x}" cy="-8" rx="3" ry="2" fill="#FFF1D0"/>`).join('')}<rect x="-54" y="10" width="108" height="9" rx="4" fill="#5FA54A"/><rect x="-52" y="19" width="104" height="11" rx="5" fill="#6B3420"/><rect x="-50" y="30" width="100" height="10" rx="5" fill="#E9A64C"/></g>
-  <g transform="translate(150 196) rotate(-8)"><rect x="-38" y="-14" width="76" height="26" rx="10" fill="#FFD166"/><rect x="-14" y="-28" width="36" height="18" rx="6" fill="#FFF6EA"/><circle cx="-22" cy="14" r="10" fill="#2A2328"/><circle cx="24" cy="14" r="10" fill="#2A2328"/><text x="0" y="5" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" font-weight="800" fill="#C8323B">8</text></g>
-  <g transform="translate(250 112) rotate(10)"><rect x="-12" y="-34" width="24" height="60" rx="8" fill="#E23D3D"/><rect x="-6" y="-46" width="12" height="14" rx="3" fill="#FFF6EA"/></g>
-  <g transform="translate(286 118) rotate(-6)"><rect x="-12" y="-30" width="24" height="56" rx="8" fill="#F5C518"/><rect x="-6" y="-42" width="12" height="14" rx="3" fill="#FFF6EA"/></g>
-  <g font-family="Georgia, serif" font-style="italic" font-weight="400" font-size="28" fill="#FFD166"><text x="34" y="66">ready\u2026 set\u2026 ketchup!</text></g>`,
-      'Food Fight Grand Prix',
-    ),
+  foodfight: foodFight,
 
   xrpay: () =>
     frame(

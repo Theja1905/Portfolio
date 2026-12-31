@@ -28,9 +28,13 @@ export function About() {
   return (
     <>
       <Head kicker="pinned to the board">
-        Hi, I&rsquo;m <em>{profile.short}.</em>
+        <span className="avatar">
+          <img src={photo} alt={profile.name} />
+        </span>
+        <span>
+          Hi, I&rsquo;m <em>{profile.short}.</em>
+        </span>
       </Head>
-      <img className="about-photo reveal" style={d(2)} src={photo} alt={profile.name} />
       <p className="p-lead reveal" style={d(3)}>
         I&rsquo;m a Year 3 Information Systems student at the National University of Singapore, spending this year in
         Munich with <b>NUS Overseas Colleges</b>. I work full-time as a <b>Founder&rsquo;s Associate at Agentix</b>, an
