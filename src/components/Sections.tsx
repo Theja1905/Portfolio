@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import photo from '../assets/images/IMG_1101.jpg';
+import cvPreview from '../assets/images/cv-preview.webp';
 import { chapters, facts, profile, projects, skills, type ChapterKind, type SectionKey } from '../data/content';
 import { coverUrl } from '../data/covers';
 
@@ -163,6 +164,31 @@ export function Skills() {
   );
 }
 
+export function Resume() {
+  const pdf = '/Thejeswari_CV.pdf';
+  return (
+    <>
+      <Head kicker="clipped to the desk" lead="Everything on one page: education, work, projects and skills. Updated January 2027.">
+        My <em>resume</em>
+      </Head>
+      <div className="links reveal" style={d(3)}>
+        <a className="btn" href={pdf} download="Thejeswari_CV.pdf">
+          Download PDF &#8595;
+        </a>
+        <a className="btn ghost" href="/Thejeswari_CV.docx" download="Thejeswari_CV.docx">
+          Word version &#8595;
+        </a>
+        <a className="btn ghost" href={pdf} target="_blank" rel="noopener">
+          Open in new tab &#8599;
+        </a>
+      </div>
+      <a className="cv-sheet reveal" style={d(4)} href={pdf} target="_blank" rel="noopener" aria-label="Open the resume PDF">
+        <img src={cvPreview} alt="A preview of Thejeswari's one-page resume" loading="lazy" width={1310} height={1853} />
+      </a>
+    </>
+  );
+}
+
 export function Contact() {
   const rows = [
     { label: 'Email', sub: profile.email, href: `mailto:${profile.email}` },
@@ -195,12 +221,13 @@ export function Contact() {
   );
 }
 
-const ORDER: SectionKey[] = ['about', 'projects', 'journey', 'skills', 'contact'];
+const ORDER: SectionKey[] = ['about', 'projects', 'journey', 'skills', 'resume', 'contact'];
 const MAP: Record<SectionKey, () => ReactNode> = {
   about: () => <About />,
   projects: () => <Projects />,
   journey: () => <Journey />,
   skills: () => <Skills />,
+  resume: () => <Resume />,
   contact: () => <Contact />,
 };
 

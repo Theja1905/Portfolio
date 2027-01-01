@@ -1,6 +1,6 @@
 /* Everything written on the site lives here, so updating the portfolio never means touching the 3D code. */
 
-export type SectionKey = 'about' | 'projects' | 'journey' | 'skills' | 'contact';
+export type SectionKey = 'about' | 'projects' | 'journey' | 'skills' | 'resume' | 'contact';
 
 export const profile = {
   name: 'Thejeswari',
@@ -12,7 +12,7 @@ export const profile = {
     'Year 3 Information Systems at NUS, currently in Munich with NUS Overseas Colleges: Founder\u2019s Associate at Agentix and entrepreneurship at TUM.',
 };
 
-export type CoverId = 'trace' | 'foodfight' | 'xrpay' | 'fridgemate' | 'lumi' | 'auroramart' | 'gymsync' | 'beijing';
+export type CoverId = 'trace' | 'foodfight' | 'wheretogonext' | 'xrpay' | 'fridgemate' | 'lumi' | 'auroramart' | 'gymsync' | 'beijing';
 
 export interface Project {
   id: CoverId;
@@ -52,6 +52,19 @@ export const projects: Project[] = [
       'A tiny 3D racer that plays right in the browser: a winding track laid across a retro diner tabletop. Built at the jam with Rosebud AI.',
     stack: ['Rosebud AI', 'Browser 3D', 'Game design'],
     links: [{ label: 'Play it', href: 'https://rosebud.ai/play/food-fight-grand-prix-8', primary: true }],
+  },
+  {
+    id: 'wheretogonext',
+    title: 'WhereToGoNext',
+    event: 'Team project',
+    when: 'Apr 2026',
+    blurb:
+      'A travel planner for the whole trip: discover places through Google Places, arrange them on a day-by-day itinerary board beside a live map, pull ideas in from social media photos with AI, and publish itineraries for others. I built much of the trip planning page (the day-by-day board, the map, custom places and food) and the places-discovery backend.',
+    stack: ['React', 'Vite', 'Express', 'MongoDB', 'Google Places', 'Gemini'],
+    links: [
+      { label: 'Demo', href: 'https://drive.google.com/file/d/1FEwo9PG98DhbxICk6zQSStNJXyoUNGgO/view', primary: true },
+      { label: 'Code', href: 'https://github.com/chloe472/wheretogonext' },
+    ],
   },
   {
     id: 'xrpay',
@@ -183,7 +196,7 @@ export const chapters: Chapter[] = [
     org: 'Horizon Labs \u00b7 Australian AI startup in proactive healthcare',
     points: [
       'Led end-to-end product development in a fast-paced startup, turning the product vision into actionable PRDs and roadmaps',
-      'Audited competitors and identified 12 critical feature gaps and new market opportunities',
+      'Audited competitors and identified 10+ feature gaps and new market opportunities',
       'Worked cross-functionally with engineers and designers to streamline delivery and ship features under tight timelines',
     ],
   },
@@ -207,7 +220,7 @@ export const chapters: Chapter[] = [
     title: 'Income Tax Advisor \u00b7 Call Centre',
     org: 'Inland Revenue Authority of Singapore',
     points: [
-      'Guided 200+ taxpayers a day through complex income tax matters and filing processes',
+      'Guided 100+ taxpayers a day through complex income tax matters and filing processes',
       'Quickly learned complex regulatory frameworks and tax systems to give accurate, compliant advice',
       'Resolved enquiries promptly and worked with internal departments for seamless support',
     ],
@@ -271,5 +284,95 @@ export const sectionMeta: Record<SectionKey, { label: string; object: string }> 
   projects: { label: 'Projects', object: 'the monitor' },
   journey: { label: 'Journey', object: 'the bookshelf' },
   skills: { label: 'Skills', object: 'the notebook' },
+  resume: { label: 'Resume', object: 'the clipboard' },
   contact: { label: 'Contact', object: 'the letter' },
 };
+
+/* places on the travel globe (shelf). tag: 'home' = Singapore, 'now' = where I live this year, otherwise visited */
+export interface Trip {
+  country: string;
+  tag?: 'home' | 'now';
+  /** two-letter code for the passport stamp, and the scrapbook tab it sits under */
+  code: string;
+  region: 'Asia' | 'Europe' | 'Oceania';
+  places: [name: string, lat: number, lon: number][];
+}
+export const travels: Trip[] = [
+  { country: 'Singapore', code: 'SG', region: 'Asia', tag: 'home', places: [['Singapore', 1.35, 103.82]] },
+  {
+    country: 'Malaysia', code: 'MY', region: 'Asia',
+    places: [
+      ['Langkawi', 6.35, 99.8],
+      ['Penang', 5.41, 100.33],
+      ['Kuala Lumpur', 3.14, 101.69],
+      ['Johor Bahru', 1.49, 103.74],
+      ['Cameron Highlands', 4.47, 101.38],
+      ['Melaka', 2.19, 102.25],
+      ['Genting Highlands', 3.42, 101.79],
+    ],
+  },
+  { country: 'Thailand', code: 'TH', region: 'Asia', places: [['Phuket', 7.88, 98.39]] },
+  {
+    country: 'China', code: 'CN', region: 'Asia',
+    places: [
+      ['Beijing', 39.9, 116.41],
+      ['Qingdao', 36.07, 120.38],
+      ['Jinan', 36.65, 117.12],
+    ],
+  },
+  {
+    country: 'Australia', code: 'AU', region: 'Oceania',
+    places: [
+      ['Gold Coast', -28.02, 153.4],
+      ['Brisbane', -27.47, 153.03],
+      ['Sydney', -33.87, 151.21],
+      ['Melbourne', -37.81, 144.96],
+    ],
+  },
+  {
+    country: 'France', code: 'FR', region: 'Europe',
+    places: [
+      ['Paris', 48.86, 2.35],
+      ['Strasbourg', 48.57, 7.75],
+    ],
+  },
+  {
+    country: 'United Kingdom', code: 'GB', region: 'Europe',
+    places: [
+      ['London', 51.51, -0.13],
+      ['Oxford', 51.75, -1.26],
+      ['The Cotswolds', 51.83, -1.83],
+    ],
+  },
+  {
+    country: 'Germany', code: 'DE', region: 'Europe',
+    tag: 'now',
+    places: [
+      ['Munich', 48.14, 11.58],
+      ['Stuttgart', 48.78, 9.18],
+      ['Regensburg', 49.01, 12.1],
+      ['Nuremberg', 49.45, 11.08],
+      ['Freiburg', 47.99, 7.84],
+      ['Emmendingen', 48.12, 7.85],
+      ['Augsburg', 48.37, 10.9],
+    ],
+  },
+  {
+    country: 'Austria', code: 'AT', region: 'Europe',
+    places: [
+      ['Vienna', 48.21, 16.37],
+      ['Innsbruck', 47.27, 11.39],
+      ['Salzburg', 47.81, 13.06],
+    ],
+  },
+  {
+    country: 'India', code: 'IN', region: 'Asia',
+    places: [
+      ['Kerala', 9.93, 76.27],
+      ['Ooty', 11.41, 76.7],
+      ['Trichy', 10.79, 78.7],
+      ['Chennai', 13.08, 80.27],
+      ['Bangalore', 12.97, 77.59],
+    ],
+  },
+];

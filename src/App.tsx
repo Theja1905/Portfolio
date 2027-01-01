@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import photo from './assets/images/IMG_1101.jpg';
 import { profile, sectionMeta, type SectionKey } from './data/content';
-import { createRoom, type HoverInfo, type QuestKey, type Room, type TimeOfDay, type Weather } from './room/engine';
+import GlobeBook from './components/GlobeBook';
+import { createRoom, type GlobeState, type HoverInfo, type QuestKey, type Room, type TimeOfDay, type Weather } from './room/engine';
 import { SectionBody } from './components/Sections';
 
 type Open = SectionKey | 'all' | null;
@@ -66,6 +67,7 @@ export default function App() {
   /* what the panel shows: kept after closing so the content doesn't vanish mid-slide */
   const [shown, setShown] = useState<Exclude<Open, null> | null>(null);
   const [intro, setIntro] = useState(true);
+  const [globe, setGlobe] = useState<GlobeState>({ open: false, sel: null, place: null });
   useEffect(() => {
     if (open) setShown(open);
   }, [open]);
@@ -112,6 +114,7 @@ export default function App() {
         time: (t) => setTime(t),
         weather: (w) => setWeather(w),
         sound: (s) => setSound(s),
+        globe: (g) => setGlobe(g),
         ready: () => setReady(true),
       },
     })
@@ -185,7 +188,7 @@ export default function App() {
     else setWeather(w);
   };
 
-  const cls = ['app', ready && 'ready', ready && intro && 'intro', open && 'panel-open', noGL && 'no-gl', explored && 'explored'].filter(Boolean).join(' ');
+  const cls = ['app', ready && 'ready', ready && intro && 'intro', open && 'panel-open', globe.open && 'globe-open', noGL && 'no-gl', explored && 'explored'].filter(Boolean).join(' ');
 
   return (
     <div className={cls}>
@@ -306,6 +309,16 @@ export default function App() {
           {shown && <SectionBody id={shown} />}
         </div>
       </aside>
+
+      <GlobeBook
+        open={globe.open}
+        sel={globe.sel}
+        place={globe.place}
+        onCountry={(c) => room.current?.globeTo(c)}
+        onPlace={(c, p) => room.current?.globePick(c, p)}
+        onRegion={(r) => room.current?.globeView(r)}
+        onBack={closePanel}
+      />
 
       <div className={'loader' + (ready ? ' done' : '')}>
         <p>lighting the lamp&hellip;</p>

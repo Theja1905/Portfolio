@@ -11,7 +11,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import gsap from 'gsap';
-import { projects, roomText } from '../data/content';
+import { projects, roomText, travels } from '../data/content';
+import globeMapUrl from '../assets/images/globe-map.webp';
+import globeMap8kUrl from '../assets/images/globe-map-8k.webp';
 import { coverUrl } from '../data/covers';
 
 const L=(a,b,t)=>a+(b-a)*t;
@@ -589,6 +591,17 @@ const flapPivot=new THREE.Group();flapPivot.position.set(0,.014,-.15);letter.add
 {const sh=new THREE.Shape();sh.moveTo(-.23,0);sh.lineTo(.23,0);sh.lineTo(0,-.17);sh.closePath();const f=add(flapPivot,new THREE.ShapeGeometry(sh),M('#E6D4B6',{side:THREE.DoubleSide}),0,0,0,{cast:false});f.rotation.x=Math.PI/2;
   const seal=add(flapPivot,Cyl(.03,.03,.008,20),M('#9E2F2F',{roughness:.4}),0,.004,.15,{cast:false})}
 item('contact',letter,{title:'A letter',hint:'say hi',view:[0,.95,.85]});
+/* ---------- clipboard → resume ---------- */
+const cvTex=tex(cnv(512,724,(g,w,h)=>{g.fillStyle='#FFFDF7';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#2A2220';g.font='700 40px "DM Sans"';g.fillText('THEJESWARI',w/2,92);
+  g.fillStyle='#A0573E';g.fillRect(150,110,212,3);g.textAlign='left';const R=rng(21);let y=156;
+  ['EDUCATION','EXPERIENCE','PROJECTS','SKILLS'].forEach((t,i)=>{g.fillStyle='#A0573E';g.font='700 19px "DM Sans"';g.fillText(t,40,y);g.fillRect(40,y+8,w-80,2);y+=34;
+    const n=[3,6,5,2][i];for(let k=0;k<n;k++){g.fillStyle=k%3===0?'rgba(42,34,32,.75)':'rgba(42,34,32,.32)';g.fillRect(k%3===0?40:58,y-9,(k%3===0?200:300)+R()*110,k%3===0?9:7);y+=k%3===0?22:19}y+=20});
+  g.save();g.translate(360,640);g.rotate(-.18);g.strokeStyle='#C9744E';g.lineWidth=4;g.strokeRect(-70,-30,140,60);g.fillStyle='#C9744E';g.font='700 30px Caveat';g.textAlign='center';g.fillText('hire me ♡',0,10);g.restore()}));
+const clip=new THREE.Group();clip.position.set(-.8,DY,-2.14);clip.rotation.y=.2;room.add(clip);
+add(clip,new RoundedBoxGeometry(.27,.012,.37,2,.004),M('#A9794E',{roughness:.7}),0,.006,0);
+add(clip,new THREE.PlaneGeometry(.24,.34),M('#fff',{map:cvTex,roughness:.95}),0,.0125,.012,{cast:false}).rotation.x=-Math.PI/2;
+{const steel=M('#C9CDD3',{metalness:.85,roughness:.3});add(clip,new RoundedBoxGeometry(.11,.014,.04,2,.005),steel,0,.019,-.16);add(clip,Cyl(.007,.007,.09,12),steel,0,.028,-.172).rotation.z=Math.PI/2}
+item('resume',clip,{title:'My resume',hint:'view or download ✦',view:[0,.9,.7]});
 
 /* ---------- pinboard → about, wall clock (click: time travel) ---------- */
 const pinTex=tex(cnv(560,660,(g,w,h)=>{const R=rng(14);g.fillStyle='#B98B5F';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${R()<.5?60:240},${R()<.5?35:200},${R()<.5?20:150},${R()*.18})`;g.fillRect(R()*w,R()*h,2,2)}
@@ -630,10 +643,36 @@ const shelfLight=new THREE.PointLight('#FFC27A',1.4,3.2,1.6);shelfLight.position
 const storyBook=add(shelf,B(.08,.34,.25),M('#B5452F'),.25,SH[0]+.192,.02);
 item('journey',shelf,{title:'Bookshelf',hint:'my story, chapter by chapter',view:[.35,.15,2.6]});
 const globe=new THREE.Group();globe.position.set(.64,SH[1]+.022,0);shelf.add(globe);
-add(globe,Cyl(.05,.07,.04,16),metal,0,.02,0);add(globe,new THREE.TorusGeometry(.17,.006,6,40,Math.PI),metal,0,.2,0).rotation.z=Math.PI/2;
-const ball=new THREE.Group();ball.position.y=.2;ball.rotation.z=.4;globe.add(ball);
-add(ball,Sph(.15,28,20),M('#fff',{map:tex(cnv(256,128,(g,w,h)=>{g.fillStyle='#4E7FA6';g.fillRect(0,0,w,h);const R=rng(8);g.fillStyle='#C9B27A';for(let i=0;i<14;i++){g.beginPath();g.ellipse(R()*w,20+R()*88,10+R()*30,6+R()*20,R()*3,0,7);g.fill()}})),roughness:.45}));
-item('globe',globe,{title:'Globe',hint:'give it a spin',action:'globe'});
+/* an antique desk globe: turned walnut base, brass collar, a brass half-meridian with pivot pins, varnished parchment ball */
+const TILT=.4;
+{const walnut=new THREE.MeshPhysicalMaterial({color:'#6A3B20',roughness:.38,clearcoat:.6,clearcoatRoughness:.35}),
+    brass=new THREE.MeshStandardMaterial({color:'#C79A4B',metalness:.85,roughness:.3});
+  const prof=[[0,0],[.079,0],[.083,.005],[.082,.011],[.074,.016],[.07,.021],[.058,.025],[.04,.029],[.03,.033],[.026,.038],[0,.038]].map(([x,y])=>new THREE.Vector2(x,y));
+  add(globe,new THREE.LatheGeometry(prof,48),walnut,0,0,0);
+  add(globe,Cyl(.013,.019,.012,28),brass,0,.043,0);
+  const mer=new THREE.Group();mer.position.y=.2;mer.rotation.z=TILT;globe.add(mer);
+  add(mer,new THREE.TorusGeometry(.168,.0058,10,96,Math.PI+TILT),brass,0,0,0).rotation.z=-Math.PI/2-TILT;
+  for(let i=-8;i<=8;i++){const a=i/8*Math.PI/2;if(i===8||i===-8)continue;const t=add(mer,B(i%4===0?.008:.005,.0011,.0034),brass,Math.cos(a)*.1775,Math.sin(a)*.1775,0,{cast:false});t.rotation.z=a}
+  [1,-1].forEach(k=>add(mer,Cyl(.005,.005,.02,16),brass,0,k*.158,0));add(mer,Sph(.0072,16,12),brass,0,.176,0)}
+const ball=new THREE.Group();ball.position.y=.2;ball.rotation.z=TILT;globe.add(ball);
+const spin=new THREE.Group();ball.add(spin);   // the ball turns inside the tilted axis, so the brass pivots always line up
+/* travel globe: Natural Earth map on parchment, countries I've been to in sage (home amber, this year coral), a golden pin on every place */
+const GR=.15,gTex=new THREE.TextureLoader(),globeMap=gTex.load(globeMapUrl);
+globeMap.colorSpace=THREE.SRGBColorSpace;globeMap.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const globeMat=new THREE.MeshPhysicalMaterial({map:globeMap,emissiveMap:globeMap,emissive:'#ffffff',emissiveIntensity:.12,roughness:.55,clearcoat:.5,clearcoatRoughness:.3});
+const earth=add(spin,Sph(GR,72,48),globeMat,0,0,0);
+const atmo=halo(ball,0,0,0,GR*3,'#FFD9A0');atmo.material.opacity=0;
+const llv=(lat,lon,r,v=new THREE.Vector3())=>{const a=lat*Math.PI/180,b=lon*Math.PI/180;return v.set(r*Math.cos(a)*Math.cos(b),r*Math.sin(a),-r*Math.cos(a)*Math.sin(b))};
+const pins=new THREE.Group();pins.visible=false;spin.add(pins);const PLACES=[];
+{const UP=new THREE.Vector3(0,1,0),needle=Cyl(.0004,.00025,.012,6),head=Sph(.003,18,12),R=rng(77),
+    steel=new THREE.MeshStandardMaterial({color:'#D8D2C4',metalness:.9,roughness:.25}),
+    mats={home:new THREE.MeshStandardMaterial({color:'#EBB04E',metalness:.45,roughness:.3,emissive:'#6A420A',emissiveIntensity:.55}),now:new THREE.MeshStandardMaterial({color:'#CF7560',metalness:.3,roughness:.32,emissive:'#5A2416',emissiveIntensity:.5}),
+      v:new THREE.MeshStandardMaterial({color:'#E0B864',metalness:.5,roughness:.3,emissive:'#5A3D0C',emissiveIntensity:.55})};
+  travels.forEach(c=>c.places.forEach(([name,lat,lon])=>{const n=llv(lat,lon,1),g=new THREE.Group();g.position.copy(n).multiplyScalar(GR);g.quaternion.setFromUnitVectors(UP,n);
+    const tilt=new THREE.Group();tilt.rotation.set((R()-.5)*.5,R()*6.3,(R()-.5)*.5);g.add(tilt);
+    add(tilt,needle,steel,0,.006,0,{cast:false});const hd=add(tilt,head,mats[c.tag||'v'],0,.012,0,{cast:false});
+    const p={name,country:c.country,tag:c.tag||'v',n,g,hd,vis:0,dropped:false,order:PLACES.length};hd.userData.place=p;PLACES.push(p);pins.add(g)}))}
+item('globe',globe,{title:'Globe',hint:'places I\u2019ve been \u2708',action:'globe'});
 
 /* ---------- plants (click: water → grow → bloom) ---------- */
 /* leaves: a folded, arching blade (not a flat cut-out), lighter toward the tip and edges; three curl variants shared by every plant */
@@ -808,12 +847,12 @@ item('lantern',lantern,{title:'Paper lantern',hint:'click to switch it on / off'
 /* ---------- cosy extras: sheer curtains, hanging plants, a pouf with a blanket, polaroids ---------- */
 {const rod=add(room,Cyl(.018,.018,6.4,12),brass,WCX,4.56,WZ+.24,{cast:false});rod.rotation.z=Math.PI/2;[-3.2,3.2].forEach(x=>add(room,Sph(.035,12,10),brass,WCX+x,4.56,WZ+.24,{cast:false}))}
 const curtains=[];
-let curtainMat;
+let curtainMat,curtainMatL;
 {const ct=tex(cnv(256,512,(g,w,h)=>{g.fillStyle='#F3E9DA';g.fillRect(0,0,w,h);const R=rng(3);for(let i=0;i<1400;i++){g.fillStyle=`rgba(${R()<.5?255:200},${R()<.5?240:190},${R()<.5?235:200},.08)`;g.fillRect(R()*w,R()*h,1,2+R()*4)}
     for(let x=0;x<w;x+=18){const fg=g.createLinearGradient(x,0,x+18,0);fg.addColorStop(0,'rgba(120,60,60,.0)');fg.addColorStop(.5,'rgba(130,100,70,.16)');fg.addColorStop(1,'rgba(120,60,60,0)');g.fillStyle=fg;g.fillRect(x,0,18,h)}}));
   const mat=new THREE.MeshStandardMaterial({map:ct,transparent:true,opacity:.86,side:THREE.DoubleSide,roughness:1,emissive:'#FFD6AE',emissiveIntensity:.04,depthWrite:false});curtainMat=mat;
   [[-2.6,1],[2.6,-1]].forEach(([x,s])=>{const geo=new THREE.PlaneGeometry(.72,3.5,44,14);geo.translate(0,-1.75,0);const base=geo.attributes.position.array.slice();
-    const m=add(room,geo,mat,x,4.53,WZ+.25,{cast:false});curtains.push({geo,base,s})})}
+    const m=add(room,geo,s>0?(curtainMatL=mat.clone()):mat,x,4.53,WZ+.25,{cast:false});curtains.push({geo,base,s,m})})}
 function swayCurtains(t){curtains.forEach(({geo,base,s},ci)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=base[i*3],y=base[i*3+1],k=-y/3.5;
     const m=RM?0:1;p.setZ(i,.085*Math.sin(x*34+ci)*(.55+k*.55)+.02*Math.sin(x*91+ci*3)+m*k*k*(.035*Math.sin(t*.6+ci*2+x*3)+.016*Math.sin(t*1.25+y*2)));p.setX(i,x*(1+k*.16)+s*k*k*.04+m*k*k*.012*Math.sin(t*.45+ci))}p.needsUpdate=true;geo.computeVertexNormals()})}
 /* macramé hangers with trailing ivy */
@@ -1448,7 +1487,7 @@ const actions={
   gloves(){sfx.whoosh();gloveArr.forEach((g,i)=>gsap.fromTo(g.rotation,{x:.5},{x:0,duration:1.6,delay:i*.12,ease:'elastic.out(1,.3)'}));toast(['🥊 one-two!','🥊 jab, cross, hook','🥊 boxing keeps my head clear'][Math.random()*3|0])},
   radio(){playStation('radio')},
   vinyl(){if(deck.busy)return;if(!(S.on&&S.mode==='vinyl')&&!deck.on){audio();deckPlay(()=>playStation('vinyl'))}else playStation('vinyl')},
-  globe(){sfx.whoosh();gsap.to(ball.rotation,{y:ball.rotation.y+Math.PI*6,duration:2.4,ease:'power3.out'});toast(['🌍 somewhere new, someday','spin… stop… that\u2019s the next trip','the world is big and I want to build for it'][Math.random()*3|0])},
+  globe(){globeIn()},
   fairy(){state.fairyMode=(state.fairyMode+1)%3;sfx.click();quest('fairy');toast(['✨ warm glow','🌈 rainbow mode','💫 twinkle chase'][state.fairyMode])},
   cat(){pets++;quest('pet');purrUntil=clock3.elapsedTime+2.8;sfx.purr(2.4);
     headMat.map=headOpen;headMat.needsUpdate=true;gsap.killTweensOf(catHead.position);gsap.killTweensOf(catHead.rotation);
@@ -1499,7 +1538,7 @@ canvas.addEventListener('pointerleave',()=>setHover(null));
 let lastTouch=0;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};lastTouch=performance.now()});
 canvas.addEventListener('wheel',()=>lastTouch=performance.now(),{passive:true});
 canvas.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||busy)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)return;
-  if(openKey){emit('dismiss');return}ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pick();if(hovered){const u=hovered.userData;u.action?actions[u.action](hovered):emit('select',u.key)}});
+  if(openKey==='globe'){if(gz.ready)globeClick(e);return}if(openKey){emit('dismiss');return}ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pick();if(hovered){const u=hovered.userData;u.action?actions[u.action](hovered):emit('select',u.key)}});
 
 const before={pos:new THREE.Vector3(),target:new THREE.Vector3()};
 /* smooth wheel zoom (mouse / trackpad): the wheel sets a goal distance, the camera glides to it */
@@ -1545,6 +1584,103 @@ focus=key=>{const o=items.find(i=>i.userData.key===key);if(!o||busy||openKey===k
 const lookOut=()=>{if(busy||openKey)return;gsap.to(viewK,{k:1,duration:1.2,delay:.6,ease:'power1.inOut',overwrite:true});setHover(null);before.pos.copy(camera.position);before.target.copy(controls.target);
   const tall=innerWidth<innerHeight;flyTo(new THREE.Vector3(WCX,2.5,tall?-1.4:-1.9),new THREE.Vector3(WCX,1.85,-16),2.2);openKey='view';quest('view');
   setTimeout(()=>{if(openKey==='view')toast('click anywhere to step back inside')},2300)};
+/* the travel globe: the camera glides straight up to the globe on its stand. Drag spins it, scroll zooms, nearby pins gather into
+   one pin with a count until you zoom in, hovering names a place, clicking picks it. Every pick is mirrored in the scrapbook beside it
+   (emit 'globe'), and picks made in the scrapbook turn the globe (globeTo / globePick / globeView). Click away to step back. */
+const gz={on:false,ready:false,vy:0,pitch:.3,goal:.6,dist:.6,max:1,min:.19,fit:.6,drag:null,hot:null,sel:null,place:null,hold:0,c:new THREE.Vector3(),off:new THREE.Vector3()};
+const nearestYaw=(base,y)=>base+Math.PI*2*Math.round((y-base)/(Math.PI*2));
+const emitG=()=>emit('globe',{open:gz.on,sel:gz.sel,place:gz.place});
+const COUNTRIES=travels.map(c=>{const ps=PLACES.filter(p=>p.country===c.country),avg=new THREE.Vector3();ps.forEach(p=>avg.add(p.n));avg.normalize();
+  const spread=Math.max(...ps.map(p=>p.n.angleTo(avg)),.02);return {name:c.country,avg,places:ps,zoom:GR+spread*.75}});
+/* desktop: the camera sits a little to the right so the neighbouring books fall out of frame; the scrapbook sits on the right */
+const camYaw=()=>innerWidth>760?Math.atan(.48):0;
+/* the spin (yaw) and pitch that turn local direction n straight toward the camera, inside the tilted axis */
+function faceCam(n){const th=camYaw(),dx=Math.sin(th)*Math.cos(TILT),dy=-Math.sin(th)*Math.sin(TILT),dz=Math.cos(th);
+  const R=Math.hypot(dy,dz),ph=Math.atan2(dz,dy),ac=Math.acos(Math.max(-1,Math.min(1,n.y/R)));
+  let p=ph-ac;const q=ph+ac,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));p=Math.abs(wrap(q))<Math.abs(wrap(p))?wrap(q):wrap(p);
+  const tz=-dy*Math.sin(p)+dz*Math.cos(p);return {y:Math.atan2(dx,tz)-Math.atan2(n.x,n.z),p}}
+function globeFit(){const hf=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),vf=camera.fov*Math.PI/180,wide=innerWidth>760;
+  const fitH=GR/Math.tan(hf/2)/(wide?.46:.8),fitV=GR/Math.tan(vf/2)/(wide?.62:.48);return Math.max(.5,fitH,fitV)}
+function globeOff(d){const wide=innerWidth>760;return gz.off.set(wide?d*.2:0,wide?0:-(d-GR*.85)*.24,0)}
+const globeCam=(d,o,v)=>v.set(gz.c.x+o.x+(innerWidth>760?d*.28:0),gz.c.y+o.y+.04*d,gz.c.z+d);
+function globeLook(n,zoom){const f=faceCam(n);gsap.killTweensOf(spin.rotation,'y');gsap.to(spin.rotation,{y:nearestYaw(f.y,spin.rotation.y),duration:1.15,ease:'power3.inOut'});
+  gz.pitch=f.p;gz.goal=Math.max(gz.min,Math.min(gz.max,zoom));gz.hold=performance.now()+7000;gz.vy=0}
+function globeSelect(name){const co=COUNTRIES.find(c=>c.name===name);if(!co||!gz.on)return;gz.sel=name;gz.place=null;globeLook(co.avg,Math.max(gz.min,Math.min(gz.fit,co.zoom)));emitG()}
+function globePick(country,name){const p=PLACES.find(q=>q.country===country&&q.name===name);if(!p||!gz.on)return;gz.sel=country;gz.place=name;sfx.chime();
+  globeLook(p.n,Math.min(gz.dist,.2));emitG()}
+const VIEWS={all:[22,95,1],asia:[18,100,.85],europe:[49,8,.5],oceania:[-28,142,.75]};
+function globeView(region){const v=VIEWS[region]||VIEWS.all;if(!gz.on)return;gz.sel=null;gz.place=null;globeLook(llv(v[0],v[1],1),gz.fit*v[2]);emitG()}
+function globeIn(){if(busy||openKey)return;setHover(null);emit('hover',null);before.pos.copy(camera.position);before.target.copy(controls.target);openKey='globe';
+  const f0=faceCam(llv(22,95,1));gz.on=true;gz.ready=false;gz.vy=0;gz.pitch=f0.p;gz.sel=null;gz.place=null;gz.hold=0;gz.goal=gz.dist=gz.fit=globeFit();gz.max=gz.fit*1.45;
+  gsap.killTweensOf(spin.rotation);sfx.whoosh();
+  gsap.to(spin.rotation,{x:f0.p,y:nearestYaw(f0.y,spin.rotation.y),duration:1.6,ease:'power3.inOut',onComplete:()=>{gz.ready=true}});
+  gsap.to(atmo.material,{opacity:.14,duration:1.2,delay:.5});gsap.to(globeMat,{emissiveIntensity:.26,duration:1.2,delay:.4});
+  loadGlobeHi();gsap.killTweensOf(curtainMatL);const cm=curtains.find(c=>c.s>0).m;cm.visible=true;gsap.to(curtainMatL,{opacity:0,duration:.9,ease:'sine.inOut',onComplete:()=>{if(gz.on)cm.visible=false}});
+  gsap.delayedCall(1.7,()=>{if(gz.on)gLay.classList.add('on')});
+  gsap.killTweensOf(pins.scale);pins.visible=true;pins.scale.setScalar(1);PLACES.forEach(p=>{gsap.killTweensOf(p.g.scale);p.dropped=true;p.vis=0;p.bloom=0;p.g.position.copy(p.n).multiplyScalar(GR);p.g.scale.setScalar(.001);p.g.visible=false});
+  ball.getWorldPosition(gz.c);const o=globeOff(gz.dist);flyTo(globeCam(gz.dist,o,new THREE.Vector3()),gz.c.clone().add(o),1.6);emitG()}
+function globeOut(){gLay.classList.remove('on');gsap.to(camera,{near:.05,duration:.7,ease:'sine.out',onUpdate:()=>camera.updateProjectionMatrix()});
+  gsap.killTweensOf(curtainMatL);const cm=curtains.find(c=>c.s>0).m;cm.visible=true;gsap.to(curtainMatL,{opacity:.86,duration:1,delay:.35,ease:'sine.inOut'});gz.on=false;gz.ready=false;gz.drag=null;gz.sel=null;gz.place=null;if(gz.hot){gz.hot=null;emit('hover',null);canvas.style.cursor=''}
+  gsap.killTweensOf(spin.rotation);gsap.to(spin.rotation,{x:0,duration:1.3,ease:'power3.inOut'});pinGlow.material.opacity=0;
+  gsap.to(atmo.material,{opacity:0,duration:.6});gsap.to(globeMat,{emissiveIntensity:.12,duration:.8});
+  gsap.to(pins.scale,{x:.001,y:.001,z:.001,duration:.35,onComplete:()=>{pins.visible=false;pins.scale.setScalar(1)}});emitG()}
+outro.globe=globeOut;
+/* count badges for gathered pins, and a warm glow on the picked place */
+let globeHi=false;function loadGlobeHi(){if(globeHi||innerWidth<=760||renderer.capabilities.maxTextureSize<8192)return;globeHi=true;
+  gTex.load(globeMap8kUrl,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();renderer.initTexture(t);const old=globeMat.map;globeMat.map=t;globeMat.emissiveMap=t;globeMat.needsUpdate=true;old.dispose()})}
+{const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));const h=setTimeout(()=>idle(loadGlobeHi,{timeout:4000}),2500);cleanups.push(()=>clearTimeout(h))}
+const gLay=document.createElement('div');gLay.className='gl-layer';gLay.setAttribute('aria-hidden','true');document.body.appendChild(gLay);cleanups.push(()=>gLay.remove());
+PLACES.forEach(p=>{p.bEl=document.createElement('span');p.bEl.className='gl-badge';gLay.append(p.bEl);p.bOn=false;p.bN=0});
+const pinGlow=halo(pins,0,0,0,.02,'#FFD27A');pinGlow.material.opacity=0;
+const _gq=new THREE.Quaternion(),_gn=new THREE.Vector3(),_gd=new THREE.Vector3(),_gv=new THREE.Vector3();let leads=[];
+const toScreen=(v,p,kx,ky)=>{v.project(camera);p[kx]=(v.x+1)/2*innerWidth;p[ky]=(1-v.y)/2*innerHeight};
+const hit=(r,list)=>list.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
+function gatherPins(dt){spin.getWorldQuaternion(_gq);_gd.subVectors(camera.position,gz.c).normalize();const list=[];
+  /* cluster on the (steady) spot each pin stands on, with a little stickiness so groups do not flicker while the globe turns */
+  PLACES.forEach(p=>{_gn.copy(p.n).applyQuaternion(_gq);p.face=_gn.dot(_gd);p.was=p.lead||null;p.wasLead=!!p.group;p.lead=null;p.group=null;if(p.face<.12)return;
+    toScreen(spin.localToWorld(_gv.copy(p.n).multiplyScalar(GR)),p,'bx','by');list.push(p)});
+  const rank=p=>(p.name===gz.place&&p.country===gz.sel?8:0)+(p.country===gz.sel?4:0)+(p.wasLead?2:0)-p.order*.001;list.sort((x,y)=>rank(y)-rank(x));leads=[];
+  list.forEach(p=>{const ld=leads.find(q=>Math.hypot(q.bx-p.bx,q.by-p.by)<(p.was===q?8:0)+(gz.sel&&p.country===gz.sel&&q.country===gz.sel?11:18));if(ld){p.lead=ld;ld.group.push(p)}else{p.group=[p];leads.push(p)}});
+  const k=Math.pow(Math.min(1,gz.dist/gz.fit),1.5),e=1-Math.exp(-dt*10);
+  PLACES.forEach(p=>{if(!p.dropped)return;const show=p.face>=.12&&!p.lead;p.bloom=Math.min(1,(p.bloom||0)+dt*2.2);p.vis=L(p.vis,show?1:0,p.bloom<1?1-Math.exp(-dt*5):e);const sc=Math.max(.001,k*p.vis);p.g.scale.setScalar(sc);p.g.visible=p.vis>.02;
+    const big=(p.country===gz.sel?1.25:1)*(p.name===gz.place&&p.country===gz.sel?1.6:1);p.hd.scale.setScalar(L(p.hd.scale.x,big,e));
+    if(p.group){p.g.updateMatrixWorld(true);toScreen(p.hd.getWorldPosition(_gv),p,'sx','sy')}});
+  /* badges on gathered pins; names on single pins once zoomed in (or in the open country), skipping any that would overlap */
+  if(!(gz.ui&&gz.uiT>performance.now())){gz.uiT=performance.now()+400;gz.ui=[...document.querySelectorAll('.book.on, .controls')].map(el=>{const r=el.getBoundingClientRect();return [r.left-6,r.top-24,r.right+6,r.bottom+6]}).filter(r=>r[2]>r[0])}
+  
+  leads.forEach(p=>{const n=p.group.length,on=n>1&&p.vis>.5&&p.face>.3&&p.dropped&&!hit([p.sx+4,p.sy-22,p.sx+24,p.sy-2],gz.ui);
+    if(on){if(p.bN!==n){p.bEl.textContent=n;p.bN=n}p.bEl.style.transform=`translate3d(${p.sx+4}px,${p.sy-22}px,0)`;}
+    p.bOn!==on&&p.bEl.classList.toggle('on',p.bOn=on)});
+  PLACES.forEach(p=>{if(!p.group||p.group.length<2)p.bOn&&p.bEl.classList.toggle('on',p.bOn=false)});
+  const sp=gz.place&&PLACES.find(p=>p.name===gz.place&&p.country===gz.sel);
+  if(sp){pinGlow.position.copy(sp.n).multiplyScalar(GR+.012*k);pinGlow.scale.setScalar(.028*k);pinGlow.material.opacity=L(pinGlow.material.opacity,.55+.2*Math.sin(performance.now()/260),e)}
+  else pinGlow.material.opacity=L(pinGlow.material.opacity,0,e)}
+/* what is under the pointer: a (gathered) pin, a country I've been to, bare globe, or nothing */
+function globePlace(e){let best=null,bd=16;leads.forEach(p=>{if(p.vis<.5)return;const d=Math.min(Math.hypot(e.clientX-p.sx,e.clientY-p.sy),p.bOn?Math.hypot(e.clientX-p.sx-14,e.clientY-p.sy+12):99);if(d<bd){bd=d;best=p}});
+  if(best)return {pins:best.group,lead:best};
+  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);const h=ray.intersectObject(earth,false);if(!h.length)return null;
+  const q=spin.worldToLocal(h[0].point.clone()).normalize();let cb=null,cd=.14;COUNTRIES.forEach(c=>{const d=Math.min(c.avg.angleTo(q),...c.places.map(p=>p.n.angleTo(q)));if(d<cd){cd=d;cb=c}});
+  return cb?{country:cb.name}:'earth'}
+function globeHover(e){const o=globePlace(e);let key=null,info=null;
+  if(o&&o.pins){const g=o.pins,one=g.length===1,same=g.every(p=>p.country===g[0].country);key='p:'+g.map(p=>p.name).join();
+    info=one?{key:'place',title:g[0].name,hint:g[0].country}:{key:'place',title:`${g.length} places`,hint:(same?g[0].country+' \u00b7 ':'')+'click to zoom in'}}
+  else if(o&&o.country){key='c:'+o.country;info={key:'place',title:o.country,hint:'click to open its page'}}
+  if(key!==gz.hot){gz.hot=key;emit('hover',info)}canvas.style.cursor=info?'pointer':(o?'grab':'')}
+function globeClick(e){const o=globePlace(e);if(!o){emit('dismiss');return}if(o==='earth')return;
+  if(o.country){sfx.page();globeSelect(o.country);return}
+  const g=o.pins;if(g.length===1){globePick(g[0].country,g[0].name);return}
+  const avg=new THREE.Vector3();g.forEach(p=>avg.add(p.n));avg.normalize();const same=g.every(p=>p.country===g[0].country);sfx.page();
+  if(same){gz.sel=g[0].country;gz.place=null;emitG()}globeLook(avg,Math.max(gz.min,gz.dist*.55))}
+function globeFrame(dt){if(!gz.on||busy)return;
+  if(gz.ready){if(!gz.drag&&performance.now()>gz.hold){const drift=!gz.sel&&gz.dist>gz.fit*.85?.05:0;gz.vy=L(gz.vy,drift,1-Math.exp(-dt*(drift?1.2:3)));spin.rotation.y+=gz.vy*dt}spin.rotation.x=L(spin.rotation.x,gz.pitch,1-Math.exp(-dt*8));
+    gz.dist=L(gz.dist,gz.goal,1-Math.exp(-dt*6));{const nn=Math.min(.05,Math.max(.006,(gz.dist-GR)*.35));if(Math.abs(camera.near-nn)>1e-4){camera.near=nn;camera.updateProjectionMatrix()}}const o=globeOff(gz.dist);globeCam(gz.dist,o,camera.position);camera.lookAt(_gd.copy(gz.c).add(o));controls.target.copy(_gd)}
+  gatherPins(dt)}
+canvas.addEventListener('pointermove',e=>{if(openKey!=='globe'||!gz.ready)return;if(down){const now=performance.now();if(!gz.drag)gz.drag={x:e.clientX,y:e.clientY,t:now};
+    const dx=e.clientX-gz.drag.x,dy=e.clientY-gz.drag.y,k=.0128*gz.dist;spin.rotation.y+=dx*k;gz.pitch=Math.max(-1.3,Math.min(1.3,gz.pitch+dy*k));gz.hold=0;
+    gz.vy=dx*k/Math.max(.008,(now-gz.drag.t)/1000);gz.drag={x:e.clientX,y:e.clientY,t:now};canvas.style.cursor='grabbing';if(gz.hot){gz.hot=null;emit('hover',null)}}else globeHover(e)});
+canvas.addEventListener('pointerup',()=>{if(gz.drag){gz.drag=null;gz.vy=Math.max(-6,Math.min(6,gz.vy));canvas.style.cursor='grab'}});
+{const onGW=e=>{if(openKey!=='globe')return;e.preventDefault();const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*16:e.deltaY));gz.goal=Math.max(gz.min,Math.min(gz.max,gz.goal*Math.pow(1.0015,dy)))};
+  canvas.addEventListener('wheel',onGW,{passive:false});cleanups.push(()=>canvas.removeEventListener('wheel',onGW))}
 const unfocus=()=>{if(!openKey)return;const k=openKey;if(k==='view')gsap.to(viewK,{k:0,duration:1.2,ease:'power1.inOut',overwrite:true});openKey=null;outro[k]?.();const dur=flyTo(before.pos,before.target,0,()=>{controls.enabled=true;Object.assign(controls,LIMITS)});gsap.to(view,{shift:0,duration:dur,ease:easeCine,onUpdate:applyView})};
 
 /* =====================================================================
@@ -1611,7 +1747,7 @@ function applyEnv(t,dt){
   renderer.toneMappingExposure=1.02+.04*n;
   // sun shafts + dust: strong in clear golden light, a faint cool moonbeam on clear nights, nothing under cloud
   shaftU.uK.value=(ss(.4,1,tod)*(1-over)*clear+(1-tod)*.3*moonA)*(1-cov*.8);shaftU.uCol.value.copy(sunL.color);shaftU.uTime.value=RM?0:t;
-  curtainMat.emissiveIntensity=.04+.2*ss(.3,1,tod)*clear;
+  curtainMat.emissiveIntensity=curtainMatL.emissiveIntensity=.04+.2*ss(.3,1,tod)*clear;
   // weather visuals
   rainMat.opacity=env.rain*.09;snowMat.opacity=env.snow*.75;rainGlassMat.opacity=env.rain*.5;frostMat.opacity=env.snow*.3*(1-viewK.k);
   env.snowAcc=Math.min(1,Math.max(0,env.snowAcc+(env.snow>.5?dt*.035:-dt*(.06+env.rain*.12))));const sa=Math.max(.001,env.snowAcc);
@@ -1673,7 +1809,7 @@ function idleSway(dt){if(!portrait()||openKey||busy||!controls.enabled||performa
   camera.position.copy(controls.target).add(swayV.setFromSpherical(sph))}
 let glassTick=0,catNext=6;
 const CAMLO=new THREE.Vector3(-4.7,.35,WZ+.25),CAMHI=new THREE.Vector3(4.7,4.85,WZ+RD-.5);
-function frame(){const dt=Math.min(clock3.getDelta(),.05),t=clock3.elapsedTime;idleSway(dt);applyZoom(dt);controls.update();camera.position.clamp(CAMLO,CAMHI);applyEnv(t,dt);watchFPS();
+function frame(){const dt=Math.min(clock3.getDelta(),.05),t=clock3.elapsedTime;idleSway(dt);applyZoom(dt);controls.update();globeFrame(dt);camera.position.clamp(CAMLO,CAMHI);applyEnv(t,dt);watchFPS();
   if(env.rain>.01){for(let i=0;i<RAIN;i++){const k=i*6;let y=rainPos[k+1]-rainSpd[i]*dt,x=rainPos[k]+rainSpd[i]*dt*.15;if(y<-4){y=15;x=rand(-22,22)}rainPos[k]=x;rainPos[k+1]=y;rainPos[k+3]=x+.1;rainPos[k+4]=y-.6}rainGeo.attributes.position.needsUpdate=true;if((glassTick++&1)===0)updateGlass(dt*2)}
   if(env.snow>.01){const gust=Math.sin(t*.4)*.5+.2;for(let i=0;i<SNOW;i++){const k=i*3;snowPos[k+1]-=dt*(.4+(snowSeed[i]%1)*.5);snowPos[k]+=(Math.sin(t*.8+snowSeed[i])*.3+gust)*dt;if(snowPos[k+1]<-4){snowPos[k+1]=15;snowPos[k]=rand(-22,22)}}snowGeo.attributes.position.needsUpdate=true}
   swayCurtains(t);platter.rotation.y-=dt*deck.spin;vDisc.rotation.y-=dt*deck.spin;if(!deck.busy){const want=!!(S.on&&S.mode==='vinyl');if(want!==deck.on)want?deckPlay():deckStop()}
@@ -1707,6 +1843,9 @@ function dispose(){disposed=true;if(import.meta.env.DEV&&window.__room?.renderer
 
 return{
   focus:key=>focus(key),
+  globeTo:name=>globeSelect(name),
+  globePick:(country,name)=>globePick(country,name),
+  globeView:region=>globeView(region),
   unfocus:()=>unfocus(),
   setTime:t=>setTime(t),
   setWeather:w=>{setWeather(w);quest('weather')},

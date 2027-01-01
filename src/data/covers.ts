@@ -200,6 +200,50 @@ const art: Record<CoverId, () => string> = {
 
   foodfight: foodFight,
 
+  wheretogonext: () =>
+    frame(
+      'wg',
+      ['#FFE8D1', '#F9C6A8'],
+      `
+  <circle cx="470" cy="120" r="150" fill="#FFF3E2" opacity=".7" filter="url(#wg-soft)"/>
+  <g transform="translate(300 40)">
+    <rect width="306" height="300" rx="22" fill="#F4F1EA"/>
+    <g stroke="#E3DCCB" stroke-width="2">${[1, 2, 3, 4, 5].map((i) => `<line x1="0" y1="${i * 50}" x2="306" y2="${i * 50}"/><line x1="${i * 51}" y1="0" x2="${i * 51}" y2="300"/>`).join('')}</g>
+    <path d="M0 210 C 60 180, 90 250, 160 228 S 260 150, 306 170 L306 278 Q306 300 284 300 L22 300 Q0 300 0 278 Z" fill="#BFE3E8"/>
+    <path d="M40 0 C 70 60, 40 120, 96 160 S 190 200, 230 300" stroke="#FFFFFF" stroke-width="9" fill="none" opacity=".9"/>
+    <path d="M58 70 C 110 40, 150 120, 200 96 S 240 190, 180 236" stroke="#E0673F" stroke-width="4" fill="none" stroke-dasharray="3 10" stroke-linecap="round"/>
+    ${[
+      [58, 70, '#E0673F', '1'],
+      [200, 96, '#F2A541', '2'],
+      [180, 236, '#5B8DEF', '3'],
+    ]
+      .map(
+        ([x, y, c, n]) =>
+          `<g transform="translate(${x} ${y})"><path d="M0 0 C -16 -20, -16 -42, 0 -42 C 16 -42, 16 -20, 0 0 Z" fill="${c}"/><circle cx="0" cy="-28" r="8" fill="#FFF"/><text x="0" y="-24" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="11" fill="${c}">${n}</text></g>`,
+      )
+      .join('')}
+  </g>
+  ${(
+    [
+      ['Day 1', [['Museum', '#E0673F'], ['Ramen', '#F2A541']]],
+      ['Day 2', [['Old town', '#5B8DEF'], ['Sunset', '#E0673F'], ['Night market', '#F2A541']]],
+    ] as [string, string[][]][]
+  )
+    .map(
+      ([d, cards], i) =>
+        `<g transform="translate(${34 + i * 128} 150)"><rect width="116" height="196" rx="14" fill="#FFFFFF" opacity=".75"/><text x="14" y="26" font-family="DM Sans, sans-serif" font-weight="800" font-size="14" fill="#7A3E2A">${d}</text>${cards
+          .map(
+            ([t, c], j) =>
+              `<g transform="translate(10 ${40 + j * 48})"><rect width="96" height="38" rx="9" fill="#FFF"/><rect width="5" height="38" rx="2.5" fill="${c}"/><text x="14" y="24" font-family="DM Sans, sans-serif" font-weight="600" font-size="12" fill="#4A2E24">${t}</text></g>`,
+          )
+          .join('')}</g>`,
+    )
+    .join('')}
+  <g font-family="Georgia, serif" font-style="italic" font-weight="400" font-size="34" fill="#7A3E2A"><text x="34" y="70">where to</text><text x="34" y="108">go next?</text></g>
+  <g transform="translate(236 70) rotate(-14)"><path d="M0 0 L40 10 L0 20 L8 10 Z" fill="#E0673F"/></g>`,
+      'WhereToGoNext',
+    ),
+
   xrpay: () =>
     frame(
       'xr',
