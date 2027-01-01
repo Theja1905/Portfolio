@@ -356,12 +356,3 @@ button { font: inherit; }
   .spread { grid-template-columns: 112px 1fr; }
   .globe-open .controls { opacity: 0; pointer-events: none; }
 }
-
-/* count badges over gathered globe pins (placed by the engine) */
-.gl-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.12s; }
-.gl-layer.on { opacity: 1; transition: opacity 0.5s; }
-.gl-badge { position: absolute; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity 0.28s ease; }
-.gl-badge.on { opacity: 1; }
-.gl-badge { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px;
-  font: 700 11px/1 Georgia, serif; color: #4a3322; background: #f6ead0; border: 1.5px solid #8a653e; box-shadow: 0 0 0 2px rgba(246, 234, 208, 0.55), 0 2px 5px rgba(50, 28, 10, 0.35); }
-@media (prefers-reduced-motion: reduce) { .gl-badge, .gl-layer { transition: none; } }

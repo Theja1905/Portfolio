@@ -187,13 +187,14 @@ export default function GlobeBook({
                     </button>
                   ))}
                 </div>
-                <p className="bk-note">tap a place to find its pin &#10022;</p>
+                <p className="bk-note">
+                  tap a place to find it on the globe &#10022;
+                </p>
               </div>
             </div>
           ) : (
             <p className="bk-note intro" key="intro">
-              pick a stamp, or a golden pin on the globe, to open its page
-              &#10022;
+              pick a stamp, or tap a city on the globe &#10022;
             </p>
           )}
         </div>
